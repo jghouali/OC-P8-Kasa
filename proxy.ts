@@ -1,23 +1,29 @@
-import { cookies } from "next/headers";
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server"
+import { verifySession } from "./app/lib/session"
 
-export async function proxy(request: NextRequest) {
-    const cookieStore = await cookies()
-    const token = cookieStore.get("token")
+export function proxy(request: NextRequest) {
+    const token = request.cookies.get("token")?.value;
+    const verifiedSession = token ? verifySession(token) : false;
 
-    const isPublic = ["/login", "/register", "/recover", "/", "/cgu", "/a-propos"]
+    const isProtected = ["/add", "/favoris"];
+    const isGuestOnly = ["/login", "/register", "/recover"];
 
-    if (!token && isPublic.includes(request.nextUrl.pathname)) return NextResponse.next()
+    // on a une session valide mais on demande une page isGuestOnly, on redirige vers /
+    if (verifiedSession && isGuestOnly.includes(request.nextUrl.pathname)) return NextResponse.redirect(new URL("/", request.url));
 
-    if (!token) {
-        if (request.nextUrl.pathname === "/login") return NextResponse.next()
-        return NextResponse.redirect(request.nextUrl.origin + "/login")
-    }
+    // on demande une page protégée sans session valide
+    const response = !verifiedSession && isProtected.includes(request.nextUrl.pathname)
+        ? NextResponse.redirect(new URL("/login", request.url))
+        : NextResponse.next();
+
+    // token invalide ou expiré : on le supprime
+    if (token && !verifiedSession) response.cookies.delete("token");
+    return response;
 }
 
 export const config = {
     matcher: [
-        // Exclude API routes, static files, image optimizations, and .png files
-        '/((?!api|_next/static|/favicon\.ico|\.well-known|_next/image|.*\\.png$).*)',
+        // Exclusion de /api, du contenu statique, du favicon, etc...
+        '/((?!api|_next/static|favicon\\.ico|\\.well-known|_next/image).*)',
     ],
 }
