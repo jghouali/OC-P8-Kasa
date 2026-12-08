@@ -1,20 +1,32 @@
 import { Suspense, ViewTransition } from "react";
-import { cachedGetProperties } from "./lib/properties";
-import { Card, CardContent, CardHeader, Spinner } from "@heroui/react";
+import { getFavoriteProperties, getProperties } from "./lib/properties";
+import { Card, CardContent, CardHeader } from "@heroui/react";
 import Link from "next/link";
 import Image from 'next/image'
 import BannerTopImage from '../public/images/banner-top-home.jpg'
 import FavoriteButton from "./components/FavoriteButton";
 import PropertiesSkeleton from "./components/Skeleton";
+import { getSessionUser } from "./lib/session";
 
 async function Properties() {
-  const properties = await cachedGetProperties()
+  const properties = await getProperties()
+  const user = await getSessionUser()
 
-  if ("error" in properties) return <div>error : {properties.error}</div>;
+  const favorites = user ? await getFavoriteProperties(user.id) : []
+  const favoriteProperties = "error" in favorites ? [] : favorites
+
+  if ("error" in properties) return <div className="flex justify-center">{properties.error}</div>;
+
+  const mappedProperties = properties.map(
+    (property) => ({
+      ...property,
+      favorite: favoriteProperties.some((favoriteProperty) => (favoriteProperty.id === property.id))
+    })
+  )
 
   return (
     <ul aria-label="Liste des hébergements disponibles" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6 w-full">
-      {properties.map((property, i) => (
+      {mappedProperties.map((property, i) => (
         <li key={property.id} className="flex flex-col w-full mx-auto max-w-88.75 h-138">
           <Card className="flex flex-col relative p-0 gap-0 rounded-[10px] overflow-hidden shadow-none">
             <div className="flex flex-col relative h-94">
@@ -46,7 +58,7 @@ async function Properties() {
               </div>
             </CardHeader>
 
-            <FavoriteButton id={property.id} title={property.title} />
+            <FavoriteButton isFavorite={property.favorite} id={property.id} title={property.title} />
           </Card>
         </li>
       ))
