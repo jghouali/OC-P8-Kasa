@@ -35,8 +35,8 @@ export async function register(_prevState: KasaError, formData: FormData): Promi
     const result = await apiRequest<AuthResponse>("/auth/register", {
         method: "POST",
         body: {
-            // le backend attend un seul champ "name", on concaténe
-            name: `${formData.get("firstname")?.toString().trim() ?? ""} ${formData.get("lastname")?.toString().trim() ?? ""}`.trim(),
+            firstname: formData.get("firstname")?.toString().trim() ?? "",
+            lastname: formData.get("lastname")?.toString().trim() ?? "",
             email: formData.get("email")?.toString().trim() ?? "",
             password: formData.get("password")?.toString() ?? "",
             role,

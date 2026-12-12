@@ -9,24 +9,32 @@ if (!secret) throw new Error("JWT_SECRET manquant dans .env")
 export type SessionUser = {
     id: number,
     role: "client" | "owner" | "admin",
-    name: string,
+    firstname: string,
+    lastname: string,
     email: string | null,
     exp: number,
 }
 
 /** Vérifie que le payload a bien la forme d'un SessionUser. */
 function isSessionUser(payload: unknown): SessionUser {
-    if (typeof payload !== "object" || payload === null) throw new Error("Invalid Session")
+    if (typeof payload !== "object" || payload === null) throw new Error("Session invalide")
 
     // si un champ est manquant alors payload invalide
-    if (!("id" in payload && "name" in payload && "email" in payload && "exp" in payload && "role" in payload)) throw new Error("Data missing in Session")
+    if (!(
+        "id" in payload
+        && "firstname" in payload
+        && "lastname" in payload
+        && "email" in payload
+        && "exp" in payload
+        && "role" in payload)) throw new Error("Session invalide")
 
     // si un champ n'est pas du bon format alors payload invalide
     if (!(typeof payload.id === "number"
-        && typeof payload.name === "string"
+        && typeof payload.firstname === "string"
+        && typeof payload.lastname === "string"
         && (typeof payload.email === "string" || payload.email === null)
         && typeof payload.exp === "number"
-        && (payload.role === "client" || payload.role === "owner" || payload.role === "admin"))) throw new Error("Session corrupted")
+        && (payload.role === "client" || payload.role === "owner" || payload.role === "admin"))) throw new Error("Session invalide")
 
     return payload as SessionUser
 }

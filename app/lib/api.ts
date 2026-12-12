@@ -45,10 +45,14 @@ export type UploadResponse = {
     instructions: string,
 }
 
+export type PropertyFormField = "title" | "description" | "zipcode" | "location" | "cover" | "pictures" | "host-firstname" | "host-lastname" | "host-picture" | "equipments" | "tags" | "custom-tags"
+export type PropertyFieldErrors = Partial<Record<PropertyFormField, string | string[]>>
+
 // Réponse standard
 export type KasaError = {
     error: string,
     status?: number
+    fieldErrors?: PropertyFieldErrors
 }
 
 export type KasaOk = {

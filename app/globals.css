@@ -33,7 +33,7 @@
   --accent-soft-foreground: var(--kasa-gris-dark);
   --default-hover: #ebebeb;
 
-  /* Surfaces (Card, Accordion…) et overlays (Modal, Popover, Menu…) */
+  /* Surfaces (Card, Accordion...) et overlays (Modal, Popover, Menu...) */
   --surface: var(--kasa-blanc);
   --surface-foreground: var(--kasa-noir);
   --surface-secondary: var(--kasa-gris-light);
@@ -43,7 +43,7 @@
   /* Texte secondaire */
   --muted: var(--kasa-gris-dark);
 
-  /* Champs de formulaire (Input, TextArea, Checkbox…) */
+  /* Champs de formulaire (Input, TextArea, Checkbox...) */
   --field-background: var(--kasa-blanc);
   --field-foreground: var(--kasa-noir);
   --field-placeholder: var(--kasa-gris-dark);

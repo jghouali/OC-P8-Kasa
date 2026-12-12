@@ -16,7 +16,7 @@ export type PropertyToCreate = {
     equipments: string[],
     tags: string[]
     price_per_night: number,
-    host?: { name: string, picture?: string },
+    host?: { firstname: string, lastname: string, picture?: string },
 }
 
 export type ListPropertiesElement = {

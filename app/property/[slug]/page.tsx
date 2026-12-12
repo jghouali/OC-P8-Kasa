@@ -3,7 +3,7 @@ import Carroussel from "@/app/components/Caroussel";
 import Icon from "@/app/components/Icon";
 import { PropertyDetailSkeleton } from "@/app/components/Skeleton";
 import { cachedGetProperties, getPropertiesDetail } from "@/app/lib/properties";
-import { Avatar, AvatarImage, Button, Chip, Spinner } from "@heroui/react";
+import { Avatar, AvatarImage, Button, Chip } from "@heroui/react";
 import { notFound } from "next/navigation";
 import { ReactNode, Suspense, ViewTransition } from "react";
 

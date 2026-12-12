@@ -2,7 +2,7 @@
 
 import Logo from "./Logo";
 import Icon from "./Icon";
-import { Button, Disclosure, DisclosureBody, DisclosureContent, DisclosureTrigger, Link, Separator } from "@heroui/react";
+import { Disclosure, DisclosureBody, DisclosureContent, DisclosureTrigger, Link, Separator } from "@heroui/react";
 import { useState } from "react";
 
 
