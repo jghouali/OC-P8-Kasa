@@ -5,14 +5,15 @@ export function proxy(request: NextRequest) {
     const token = request.cookies.get("token")?.value;
     const verifiedSession = token ? verifySession(token) : false;
 
-    const isProtected = ["/add", "/favoris"];
+    const isProtected = ["/add", "/favoris", "/messages"];
     const isGuestOnly = ["/login", "/register", "/recover"];
 
     // on a une session valide mais on demande une page isGuestOnly, on redirige vers /
     if (verifiedSession && isGuestOnly.includes(request.nextUrl.pathname)) return NextResponse.redirect(new URL("/", request.url));
 
     // on demande une page protégée sans session valide
-    const response = !verifiedSession && isProtected.includes(request.nextUrl.pathname)
+    const needsSession = isProtected.some((path) => request.nextUrl.pathname === path || request.nextUrl.pathname.startsWith(`${path}/`))
+    const response = !verifiedSession && needsSession
         ? NextResponse.redirect(new URL("/login", request.url))
         : NextResponse.next();
 

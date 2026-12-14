@@ -6,10 +6,10 @@ import { Disclosure, DisclosureBody, DisclosureContent, DisclosureTrigger, Link,
 import { useState } from "react";
 
 
-export default function Menu() {
+export default function Menu({ className = "" }) {
     const [menuExpanded, setMenuExpanded] = useState(false)
     return (
-        <header className="w-full lg:max-w-195.5 bg-white lg:mx-auto p-4 lg:rounded-normal shadow-[0px_4px_4px_0px_rgba(182,182,182,0.05)]">
+        <header className={`w-full lg:max-w-195.5 bg-white lg:mx-auto p-4 lg:rounded-normal shadow-[0px_4px_4px_0px_rgba(182,182,182,0.05)] ${className}`}>
             <Logo variant="picto" className="block lg:hidden relative" />
             <div className="flex flex-row w-full justify-between items-center lg:hidden">
                 <Disclosure isExpanded={menuExpanded} onExpandedChange={setMenuExpanded} className="w-full">
@@ -28,7 +28,7 @@ export default function Menu() {
                                     À propos
                                 </Link>
                                 <Separator />
-                                <Link href="/message" className="text-2xl font-normal text-foreground">
+                                <Link href="/messages" className="text-2xl font-normal text-foreground">
                                     Messagerie
                                 </Link>
                                 <Separator />
@@ -81,7 +81,7 @@ export default function Menu() {
                     <span aria-hidden="true">
                         <Icon name="separator" className="text-kasa-main-red h-1.75 w-1" />
                     </span>
-                    <Link href="/message" aria-label="Messagerie">
+                    <Link href="/messages" aria-label="Messagerie">
                         <Icon name="messages" className="text-kasa-main-red" />
                     </Link>
                 </div>
