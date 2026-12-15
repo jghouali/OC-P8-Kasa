@@ -2,11 +2,11 @@
 
 import { Button, Fieldset, Form, toast } from "@heroui/react";
 import { startTransition, useActionState, useRef } from "react";
-import { CheckBoxInput, FileInput, GenericInput, TagsInput, TextAreaInput } from "../components/FormElement";
-import { addProperty } from "../lib/actions/properties";
-import { PropertyFieldErrors, KasaError, KasaOk, UploadPurpose, PropertyFormField } from "../lib/api";
-import { getFiles } from "../lib/files";
-import { uploadImage } from "../lib/actions/uploads";
+import { CheckBoxInput, FileInput, GenericInput, TagsInput, TextAreaInput } from "../../components/FormElement";
+import { addProperty } from "../../lib/actions/properties";
+import { PropertyFieldErrors, KasaError, KasaOk, UploadPurpose, PropertyFormField } from "../../lib/api";
+import { getFiles } from "../../lib/files";
+import { uploadImage } from "../../lib/actions/uploads";
 
 const EQUIPMENTS = [
     "Micro-Ondes", "Douche italienne", "Frigo", "WIFI", "Parking", "Sèche Cheveux", "Machine à laver", "Cuisine équipée",
@@ -92,7 +92,6 @@ export default function AddPropertyForm({ userFirstname, userLastname }: { userF
     const [prevState, action, isPending] = useActionState(
         async (_prev: KasaOk | KasaError | null, formData: FormData) => {
             const result = await handleSubmit(formData)
-            console.log("in handleSubmit : result = ", result)
 
             if ("error" in result) toast.danger(result.error)
             else {

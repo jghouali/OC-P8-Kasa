@@ -1,6 +1,6 @@
 import Image from 'next/image'
-import BannerTopImage from '../../public/images/banner-top-apropos.jpg'
-import ImageApropos from '../../public/images/image-apropos.jpg'
+import BannerTopImage from '../../../public/images/banner-top-apropos.jpg'
+import ImageApropos from '../../../public/images/image-apropos.jpg'
 import { ViewTransition } from 'react'
 
 export default function APropos() {

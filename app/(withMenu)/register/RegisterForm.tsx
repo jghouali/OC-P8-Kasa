@@ -3,8 +3,8 @@
 import { Button, Form } from "@heroui/react"
 import Link from "next/link"
 import { useActionState } from "react"
-import { CGUInput, GenericInput } from "../components/FormElement"
-import { register } from "../lib/actions/auth"
+import { CGUInput, GenericInput } from "../../components/FormElement"
+import { register } from "../../lib/actions/auth"
 
 export type Role = "client" | "owner"
 

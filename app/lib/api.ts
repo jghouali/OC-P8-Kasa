@@ -3,7 +3,6 @@ import "server-only";
 import { redirect, unstable_rethrow } from "next/navigation";
 import { HTTP_METHOD } from "next/dist/server/web/http";
 import { getToken } from "./session";
-import { ListPropertiesElement, PropertyDetail } from "./properties";
 import { technicalError } from "./log";
 
 export const API_URL = process.env.API_URL ?? "http://localhost:3001";
@@ -60,7 +59,7 @@ export type KasaOk = {
 }
 
 /** Réponse normalisée de l'API : toujours la même forme, succès ou erreur. */
-export type ApiResult<T extends AuthResponse | Array<ListPropertiesElement> | PropertyDetail | KasaOk> = T | KasaError
+export type ApiResult<T extends object> = T | KasaError
 
 type ApiRequestOptions = {
     method?: HTTP_METHOD;
@@ -86,7 +85,7 @@ type ApiRequestOptions = {
  * @example
  * const response = await apiRequest("/projects", { method: "POST", body: { name } });
  */
-export async function apiRequest<T extends AuthResponse | Array<ListPropertiesElement> | PropertyDetail | KasaOk>(path: string, { method = "GET", body, redirectOnUnauthorized = true }: ApiRequestOptions = {}): Promise<ApiResult<T>> {
+export async function apiRequest<T extends object>(path: string, { method = "GET", body, redirectOnUnauthorized = true }: ApiRequestOptions = {}): Promise<ApiResult<T>> {
     const token = await getToken();
     if (!token && redirectOnUnauthorized) redirect("/login");
 
@@ -146,7 +145,7 @@ export async function apiUpload(file: File, purpose: UploadPurpose, propertyId?:
     return data
 }
 
-async function dispatchApiResponse<T extends UploadResponse | ApiResult<any>>(response: Response, redirectOnUnauthorized = true): Promise<T | KasaError> {
+async function dispatchApiResponse<T extends object>(response: Response, redirectOnUnauthorized = true): Promise<T | KasaError> {
     // HTTP 401 Unauthorized : token refusé par le backend -> déconnexion
     if (response.status === 401 && redirectOnUnauthorized) redirect("/logout");
     // DELETE /api/properties/:id renvoit (HTTP 204 No Content) : succès sans données

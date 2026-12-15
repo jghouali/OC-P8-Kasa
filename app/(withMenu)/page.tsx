@@ -1,12 +1,12 @@
 import { Suspense, ViewTransition } from "react";
-import { getFavoriteProperties, getProperties } from "./lib/properties";
+import { getFavoriteProperties, getProperties } from "../lib/properties";
 import { Card, CardContent, CardHeader } from "@heroui/react";
 import Link from "next/link";
 import Image from 'next/image'
-import BannerTopImage from '../public/images/banner-top-home.jpg'
-import FavoriteButton from "./components/FavoriteButton";
-import PropertiesSkeleton from "./components/Skeleton";
-import { getSessionUser } from "./lib/session";
+import BannerTopImage from '../../public/images/banner-top-home.jpg'
+import FavoriteButton from "../components/FavoriteButton";
+import PropertiesSkeleton from "../components/Skeleton";
+import { getSessionUser } from "../lib/session";
 
 async function Properties() {
   const properties = await getProperties()

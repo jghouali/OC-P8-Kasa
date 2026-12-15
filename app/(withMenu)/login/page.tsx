@@ -1,10 +1,9 @@
 "use client"
 
 import { Button, Form, Link, toast } from "@heroui/react";
-import { GenericInput } from "../components/FormElement";
-import { login } from "../lib/actions/auth";
+import { GenericInput } from "@components/FormElement";
+import { login } from "@lib/actions/auth";
 import { useActionState } from "react";
-import { KasaError } from "../lib/api";
 
 export default function Login() {
     const [result, action, pending] = useActionState(login, { error: "" });

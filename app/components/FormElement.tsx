@@ -25,8 +25,6 @@ export function FileInput({ label, name, ...props }: { label: string, name: stri
     const errors = serverError === undefined ? [] : Array.isArray(serverError) ? serverError : [serverError]
     const errorId = `${name}-error`
 
-    console.log("files are : ", files)
-
     function syncInput(list: File[]) {
         const dt = new DataTransfer()
         list.forEach((f) => dt.items.add(f))
