@@ -12,6 +12,7 @@ export type SessionUser = {
     firstname: string,
     lastname: string,
     email: string | null,
+    picture: string | null,
     exp: number,
 }
 
@@ -25,6 +26,7 @@ function isSessionUser(payload: unknown): SessionUser {
         && "firstname" in payload
         && "lastname" in payload
         && "email" in payload
+        && "picture" in payload
         && "exp" in payload
         && "role" in payload)) throw new Error("Session invalide")
 
@@ -33,6 +35,7 @@ function isSessionUser(payload: unknown): SessionUser {
         && typeof payload.firstname === "string"
         && typeof payload.lastname === "string"
         && (typeof payload.email === "string" || payload.email === null)
+        && (typeof payload.picture === "string" || payload.picture === null)
         && typeof payload.exp === "number"
         && (payload.role === "client" || payload.role === "owner" || payload.role === "admin"))) throw new Error("Session invalide")
 
