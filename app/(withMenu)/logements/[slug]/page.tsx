@@ -84,16 +84,12 @@ async function PropertyDetail({ params }: { params: Promise<PropertySlugPagePara
                     <span className="sr-only">{`Avec une moyenne de ${propertyDetail.rating_avg} étoiles`}</span>
                 </div>
                 <div className="flex flex-col gap-2">
-                    {user === null
-                        ? <Link href="/login" className="button button--primary w-full">Connectez-vous pour contacter l’hôte</Link>
-                        : user.id === propertyDetail.host.id
-                            ? <p className="text-[12px] text-kasa-gris-dark text-center">C’est votre logement.</p>
-                            : <ContactHost type="contact" hostId={propertyDetail.host.id} hostName={hostName} />}
-                    {user === null
-                        ? <Link href="/login" className="button button--primary w-full">Connectez-vous pour contacter l’hôte</Link>
-                        : user.id === propertyDetail.host.id
-                            ? <p className="text-[12px] text-kasa-gris-dark text-center">C’est votre logement.</p>
-                            : <ContactHost type="message" hostId={propertyDetail.host.id} hostName={hostName} />}
+                    {user?.id === propertyDetail.host.id
+                        ? <p className="text-[12px] text-kasa-gris-dark text-center">C’est votre logement.</p>
+                        : <>
+                            <Link href={`/messages/${propertyDetail.host.id}`} className="button button--primary w-full">Contacter l’hôte</Link>
+                            <ContactHost hostId={propertyDetail.host.id} hostName={hostName} />
+                        </>}
                 </div>
             </div>
         </div>
