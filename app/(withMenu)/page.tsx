@@ -44,7 +44,7 @@ async function Properties() {
               <div className="flex flex-col gap-2">
                 <h2 className="text-[18px] font-medium">
                   {/* after:absolute after:inset-0 : le lien couvre toute la carte */}
-                  <Link href={`/property/${property.slug}`} className="no-underline text-kasa-noir after:absolute after:inset-0">
+                  <Link href={`/logements/${property.slug}`} className="no-underline text-kasa-noir after:absolute after:inset-0">
                     {property.title}
                   </Link>
                 </h2>

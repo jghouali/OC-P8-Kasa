@@ -35,7 +35,7 @@ export default function Menu({ className = "" }) {
                                 <Link href="/favoris" className="text-2xl font-normal text-foreground">
                                     Favoris
                                 </Link>
-                                <Link href="/add" className="button button--primary text-white h-9 w-50 mt-3 ">
+                                <Link href="/ajouter" className="button button--primary text-white h-9 w-50 mt-3 ">
                                     Ajouter un logement
                                 </Link>
                             </nav>
@@ -73,7 +73,7 @@ export default function Menu({ className = "" }) {
                     </div>
                 </div>
 
-                <Link href="/add" className="text-sm font-normal text-kasa-main-red">+ Ajouter un logement</Link>
+                <Link href="/ajouter" className="text-sm font-normal text-kasa-main-red">+ Ajouter un logement</Link>
                 <div className="flex gap-2 items-center">
                     <Link href="/favoris" aria-label="Favoris">
                         <Icon name="favoris" className="text-kasa-main-red" />

@@ -51,7 +51,7 @@ export async function register(_prevState: KasaError, formData: FormData): Promi
             return { error: "Compte créé, mais connexion impossible. Connectez-vous." }
         }
         // le propriétaire arrive directement sur l'ajout de logement
-        redirect(role === "owner" ? "/add" : "/")
+        redirect(role === "owner" ? "/ajouter" : "/")
     }
     return { error: "Réponse invalide de l'API" }
 }

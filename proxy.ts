@@ -5,7 +5,7 @@ export function proxy(request: NextRequest) {
     const token = request.cookies.get("token")?.value;
     const verifiedSession = token ? verifySession(token) : false;
 
-    const isProtected = ["/add", "/favoris", "/messages"];
+    const isProtected = ["/ajouter", "/favoris", "/messages"];
     const isGuestOnly = ["/login", "/register", "/recover"];
 
     // on a une session valide mais on demande une page isGuestOnly, on redirige vers /
