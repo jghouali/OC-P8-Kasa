@@ -3,7 +3,8 @@ import { apiRequest, KasaError } from "./api";
 
 export type PropertyHost = {
     id: number,
-    name: string,
+    firstname: string,
+    lastname: string,
     picture: string
 }
 
@@ -109,6 +110,7 @@ export async function getFavoriteProperties(userId: number): Promise<ListPropert
     return { error: "Réponse invalide de l'API" }
 }
 
+/** on peut lui passer l'id de la propriété ou le slug */
 export async function getPropertiesDetail(id: string): Promise<PropertyDetail | KasaError> {
     const result = await apiRequest<PropertyDetail>(`/api/properties/${id}`, { method: "GET", redirectOnUnauthorized: false })
 
