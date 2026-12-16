@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import { act, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import "@testing-library/jest-dom/vitest"
 import Carroussel from "@/app/components/Caroussel"
 
 let user: ReturnType<typeof userEvent.setup>
@@ -116,14 +117,15 @@ describe("Carroussel : rotation automatique", () => {
         )
 
         await user.click(screen.getByRole("button", { name: "Agrandir la photo" }))
+        // hidden : pendant le zoom, la modale cache la grille aux lecteurs d'écran (aria-hidden)
         act(() => vi.advanceTimersByTime(5000))
         expect(
-            screen.getAllByRole("img")[0].getAttribute("alt")
+            screen.getAllByRole("img", { hidden: true })[0].getAttribute("alt")
         ).toBe("Photo 1 du logement")
 
         act(() => vi.advanceTimersByTime(5000))
         expect(
-            screen.getAllByRole("img")[0].getAttribute("alt")
+            screen.getAllByRole("img", { hidden: true })[0].getAttribute("alt")
         ).toBe("Photo 1 du logement")
     })
 })
@@ -317,6 +319,44 @@ describe("Carroussel : clavier", () => {
         expect(
             screen.queryByAltText(/agrandie/)
         ).toBeNull()
+    })
+
+    test("à l'ouverture du zoom, le focus est sur Fermer", async () => {
+        render(
+            <Carroussel pictures={makePictures(3)} />
+        )
+
+        await user.click(screen.getByRole("button", { name: "Agrandir la photo" }))
+        expect(
+            screen.getByRole("button", { name: "Fermer" })
+        ).toHaveFocus()
+    })
+
+    test("à la fermeture (Échap), le focus revient sur la photo, même après avoir changé de photo", async () => {
+        render(
+            <Carroussel pictures={makePictures(3)} />
+        )
+
+        await user.click(screen.getByRole("button", { name: "Agrandir la photo" }))
+        await user.keyboard("{ArrowRight}")
+        await user.keyboard("{Escape}")
+        expect(
+            screen.getByRole("button", { name: "Agrandir la photo" })
+        ).toHaveFocus()
+    })
+
+    test("Tab reste dans le zoom", async () => {
+        render(
+            <Carroussel pictures={makePictures(3)} />
+        )
+
+        await user.click(screen.getByRole("button", { name: "Agrandir la photo" }))
+        await user.tab()
+        await user.tab()
+        await user.tab()
+        expect(
+            screen.getByRole("dialog").contains(document.activeElement)
+        ).toBe(true)
     })
 
     test("les flèches ne font rien quand le zoom est fermé", async () => {
