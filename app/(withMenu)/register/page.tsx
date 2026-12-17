@@ -1,22 +1,31 @@
 import { Suspense } from "react"
 import Link from "next/link"
-import RegisterForm, { Role } from "./RegisterForm"
+import RegisterForm, { type Role } from "./RegisterForm"
 import { Skeleton } from "@heroui/react"
+import type { Metadata } from "next"
 
-export const metadata = { title: "Inscription - Kasa" }
+export const metadata: Metadata = { title: "Inscription", robots: { index: false } }
 
+/** Carte blanche commune au choix du compte, au formulaire et au squelette. */
+const CARD = "flex flex-col w-auto md:w-185.5 mx-4 md:mx-auto my-10 xl:my-auto px-8 py-8 md:py-20 gap-9.5 bg-white border border-kasa-gris-light rounded-lg"
+
+/** Texte d'introduction : choix du compte, ou selon le type de compte. */
+const INTRO: Record<Role | "choice", string> = {
+    choice: "Quel type de compte souhaitez-vous créer ?",
+    client: "Créez votre compte et commencez à voyager autrement : réservez des logements uniques, découvrez de nouvelles destinations et partagez vos propres lieux avec d’autres voyageurs.",
+    owner: "Créez votre compte propriétaire et partagez vos propres lieux avec d’autres voyageurs.",
+}
+
+/** Types de compte proposés sur l'écran de choix. */
 const ROLES: { role: Role, title: string, text: string }[] = [
     { role: "client", title: "Je voyage", text: "Réservez des logements uniques et gardez vos favoris." },
     { role: "owner", title: "Je propose un logement", text: "Publiez vos logements et accueillez des voyageurs." },
 ]
 
+/** Écran de choix du type de compte (voyageur ou propriétaire). */
 function RoleChoice() {
     return (
-        <div className="flex flex-col w-auto md:w-185.5 mx-4 md:mx-auto my-10 xl:my-auto px-8 py-8 md:py-20 gap-9.5 bg-white border border-kasa-gris-light rounded-lg">
-            <div className="flex flex-col gap-2">
-                <h1 className="text-[24px] sm:text-[32px] font-bold text-center text-kasa-main-red">Rejoignez la communauté Kasa</h1>
-                <p className="text-sm text-center text-black sm:w-122 m-auto">Quel type de compte souhaitez-vous créer ?</p>
-            </div>
+        <>
             <ul className="flex flex-col gap-4 w-full sm:w-90 sm:mx-auto">
                 {ROLES.map(({ role, title, text }) => (
                     <li key={role}>
@@ -31,16 +40,35 @@ function RoleChoice() {
                 ))}
             </ul>
             <Link href="/login" className="text-sm font-normal text-center no-underline text-kasa-main-red">Déjà membre ? Se connecter</Link>
+        </>
+    )
+}
+
+/**
+ * Partie dynamique : lit ?role= dans l'URL.
+ * Rôle valide : formulaire d'inscription. Sinon : choix du type de compte.
+ *
+ * @param searchParams paramètres de recherche de l'URL
+ */
+async function RegisterContent({ searchParams }: { searchParams: PageProps<"/register">["searchParams"] }) {
+    const { role } = await searchParams
+    const isRole = role === "client" || role === "owner"
+    return (
+        <div className={CARD}>
+            <div className="flex flex-col gap-2">
+                <h1 className="text-[24px] sm:text-[32px] font-bold text-center text-kasa-main-red">Rejoignez la communauté Kasa</h1>
+                <p className="text-sm text-center text-black sm:w-122 m-auto">{INTRO[isRole ? role : "choice"]}</p>
+            </div>
+            {isRole ? <RegisterForm role={role} /> : <RoleChoice />}
         </div>
     )
 }
 
-/** Partie dynamique : lit ?role= dans l'URL */
-async function RegisterContent({ searchParams }: { searchParams: PageProps<"/register">["searchParams"] }) {
-    const { role } = await searchParams
-    return role === "client" || role === "owner" ? <RegisterForm role={role} /> : <RoleChoice />
-}
-
+/**
+ * Page d'inscription.
+ *
+ * @param searchParams paramètres de recherche de l'URL (?role=client|owner)
+ */
 export default function RegisterPage({ searchParams }: PageProps<"/register">) {
     return (
         <Suspense fallback={<RegisterSkeleton />}>
@@ -49,12 +77,10 @@ export default function RegisterPage({ searchParams }: PageProps<"/register">) {
     )
 }
 
-export function RegisterSkeleton() {
+/** Squelette de chargement de la page d'inscription. */
+function RegisterSkeleton() {
     return (
-        <div
-            aria-busy="true"
-            className="flex flex-col w-auto md:w-185.5 mx-4 md:mx-auto my-10 xl:my-auto px-8 py-8 md:py-20 gap-9.5 bg-white border border-kasa-gris-light rounded-lg"
-        >
+        <div aria-busy="true" className={CARD}>
             <span className="sr-only">Chargement...</span>
 
             {/* titre + intro : communs aux deux vues */}

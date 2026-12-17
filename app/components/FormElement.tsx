@@ -1,47 +1,85 @@
 "use client"
 
-import { Button, Checkbox, CheckboxGroup, CheckboxGroupProps, CheckboxProps, FieldError, Input, Label, TextArea, TextField, TextFieldProps } from "@heroui/react";
+import { Button, Checkbox, CheckboxGroup, FieldError, Input, Label, NumberFieldGroup, NumberFieldInput, TextArea, TextField, type CheckboxGroupProps, type CheckboxProps, type NumberFieldProps, type TextFieldProps } from "@heroui/react";
 import Link from "next/link";
-import { HTMLInputTypeAttribute, InputHTMLAttributes, RefObject, useContext, useEffect, useRef, useState } from "react";
-import Icon from "./Icon";
-import { FileTrigger } from 'react-aria-components/FileTrigger';
-import { FormValidationContext } from 'react-aria-components';
+import { useContext, useEffect, useId, useRef, useState } from "react";
+import { FormValidationContext, NumberField } from "react-aria-components";
+import Icon from "@components/Icon";
+import { ACCEPTED_TYPES } from "@lib/files";
 
-export function GenericInput({ type, label, placeholder, ...props }: { type: HTMLInputTypeAttribute, label: string, placeholder?: string } & TextFieldProps) {
+/**
+ * Champ texte générique (TextField HeroUI) avec label et message d'erreur.
+ *
+ * @param label       texte du label affiché au-dessus du champ
+ * @param placeholder texte indicatif affiché quand le champ est vide
+ * @param props       autres props de TextField (type, name, isRequired, minLength, validate...) ; type vaut "text" par défaut
+ * @example
+ * <GenericInput name="title" label="Titre" isRequired minLength={3} />
+ */
+export function GenericInput({ label, placeholder, ...props }: { label: string, placeholder?: string } & TextFieldProps) {
     return (
         <TextField {...props}>
             <Label>{label}</Label>
-            <Input type={type} placeholder={placeholder} className="text-[12px] font-normal text-kasa-gris-dark" />
+            <Input placeholder={placeholder} className="text-[12px] font-normal text-kasa-gris-dark" />
             <FieldError />
         </TextField>
     )
 }
 
-export function FileInput({ label, name, ...props }: { label: string, name: string } & InputHTMLAttributes<HTMLInputElement>) {
-    const inputRef: RefObject<HTMLInputElement | null> = useRef(null)
+/**
+ * Champ numérique affiché en euros, sans décimales (NumberField react-aria).
+ * La valeur affichée est formatée ("120 €"), mais le formulaire envoie
+ * la valeur brute ("120") via un input caché qui porte le `name`.
+ *
+ * @param label texte du label affiché au-dessus du champ
+ * @param props autres props de NumberField (name, minValue, maxValue, isRequired...)
+ * @example
+ * <NumberInput name="price_per_night" label="Prix à la nuit" minValue={1} isRequired />
+ */
+export function NumberInput({ label, ...props }: { label: string } & NumberFieldProps) {
+    return (
+        <NumberField formatOptions={{ style: "currency", currency: "EUR", maximumFractionDigits: 0 }} {...props} >
+            <Label>{label}</Label>
+            <NumberFieldGroup>
+                <NumberFieldInput className="h-10 w-full bg-white border border-kasa-gris-light rounded-[4px] text-[12px] font-normal text-kasa-gris-dark" />
+            </NumberFieldGroup>
+            <FieldError />
+        </NumberField>
+    )
+}
+
+/**
+ * Sélecteur de fichiers image avec liste des fichiers choisis et suppression un par un.
+ * - garde l'input natif en phase avec la liste affichée (via DataTransfer), pour que le FormData soit juste
+ * - vide la liste quand le formulaire parent est réinitialisé
+ * - affiche les erreurs serveur lues dans FormValidationContext[name]
+ *
+ * @param label    texte du label
+ * @param name     nom du champ dans le FormData, sert aussi de clé pour les erreurs serveur
+ * @param multiple autorise plusieurs fichiers (ajoutés à la liste au lieu de la remplacer)
+ * @example
+ * <FileInput name="pictures" label="Photos" multiple />
+ */
+export function FileInput({ label, name, multiple = false }: { label: string, name: string, multiple?: boolean }) {
+    const inputRef = useRef<HTMLInputElement>(null)
     const [files, setFiles] = useState<File[]>([])
+    const inputId = useId()
 
     const serverError = useContext(FormValidationContext)[name]
-    const errors = serverError === undefined ? [] : Array.isArray(serverError) ? serverError : [serverError]
+    const errors = [serverError ?? []].flat()
     const errorId = `${name}-error`
 
-    function syncInput(list: File[]) {
+    // Met à jour la liste affichée et les fichiers de l'input natif (ceux envoyés dans le FormData)
+    function updateFiles(next: File[]) {
         const dt = new DataTransfer()
-        list.forEach((f) => dt.items.add(f))
+        next.forEach((f) => dt.items.add(f))
         if (inputRef.current) inputRef.current.files = dt.files
+        setFiles(next)
     }
 
-    function addFiles(fileList: FileList | null) {
-        if (!fileList) return
-        const next = props.multiple ? [...files, ...fileList] : [...fileList]
-        setFiles(next)
-        syncInput(next)
-    }
-
-    function removeFiles(file: File) {
-        const next = files.filter((f) => f !== file)
-        setFiles(next)
-        syncInput(next)
+    // Ajoute les fichiers choisis à la liste (multiple) ou la remplace
+    function addFiles(list: FileList | null) {
+        updateFiles(multiple ? [...files, ...list ?? []] : [...list ?? []])
     }
 
     // Vide la liste quand le formulaire parent est réinitialisé (formRef.current.reset())
@@ -53,26 +91,35 @@ export function FileInput({ label, name, ...props }: { label: string, name: stri
         return () => form.removeEventListener("reset", onReset)
     }, [])
 
+    // Ouvre le sélecteur de fichiers du champ (boutons "+" et "+Ajouter une image")
+    const openPicker = () => inputRef.current?.click()
+
     return (
         <div className="flex flex-col gap-2">
-            <Label>{label}</Label>
-            <FileTrigger acceptedFileTypes={["image/*"]} onSelect={addFiles}>
-                <div className="flex flex-row w-full gap-2">
-                    <Input ref={inputRef} type="file" name={name}
-                        aria-invalid={errors.length > 0 || undefined}
-                        aria-describedby={errors.length > 0 ? errorId : undefined}
-                        onChange={(e) => addFiles(e.currentTarget.files)}
-                        multiple={props.multiple}
-                        className="flex w-full border border-kasa-gris-light rounded-[4px] bg-white"
-                    />
-                    <Button><Icon name="plus" /></Button>
-                </div>
-                <Button variant="ghost" className="text-[14px] text-kasa-main-red font-normal hover:bg-transparent">+Ajouter une image</Button>
-            </FileTrigger>
+            <Label htmlFor={inputId}>{label}</Label>
+            <div className="flex flex-row w-full gap-2">
+                <Input ref={inputRef} id={inputId} type="file" name={name}
+                    accept={ACCEPTED_TYPES.join(",")}
+                    aria-invalid={errors.length > 0 || undefined}
+                    aria-describedby={errors.length > 0 ? errorId : undefined}
+                    onChange={(e) => addFiles(e.currentTarget.files)}
+                    multiple={multiple}
+                    className="peer sr-only"
+                />
+                {/* Faux champ affiché à la place : le texte natif du navigateur ne se personnalise pas */}
+                <span aria-hidden="true" onClick={openPicker}
+                    className="flex items-center w-full h-10 px-3 border border-kasa-gris-light rounded-[4px] bg-white text-[12px] text-kasa-gris-dark cursor-pointer truncate peer-focus-visible:outline-2 peer-focus-visible:outline-kasa-main-red">
+                    {files.length === 0 ? "Choisissez un fichier" : files.map((f) => f.name).join(", ")}
+                </span>
+                <Button isIconOnly aria-label={`${label} : ajouter une image`} onPress={openPicker}><Icon name="plus" /></Button>
+            </div>
+            {multiple && <Button variant="ghost" onPress={openPicker} className="text-[14px] text-kasa-main-red font-normal hover:bg-transparent">+Ajouter une image</Button>}
+
             {files.length > 0 && <ul className="flex flex-col">
                 {files.map((file, i) =>
-                    <li key={`${file}-${i}`} className="flex flex-row justify-between">
-                        <span className="text-[12px] text-kasa-gris-dark font-normal">{file.name}<span className="text-[12px] text-kasa-gris-dark font-medium">{(file.size / 1024 / 1024).toFixed(1)} Mo</span></span><button type="button" onClick={() => removeFiles(file)} className="cursor-pointer"><Icon name="delete"></Icon></button>
+                    <li key={`${file.name}-${i}`} className="flex flex-row justify-between">
+                        <span className="text-[12px] text-kasa-gris-dark font-normal">{file.name} <span className="font-medium">{(file.size / 1024 / 1024).toFixed(1)} Mo</span></span>
+                        <button type="button" onClick={() => updateFiles(files.filter((f) => f !== file))} aria-label={`Retirer ${file.name}`} className="cursor-pointer"><Icon name="delete" /></button>
                     </li>
                 )}
             </ul>}
@@ -85,7 +132,12 @@ export function FileInput({ label, name, ...props }: { label: string, name: stri
     )
 }
 
-export function CGUInput({ ...props }: CheckboxProps) {
+/**
+ * Case « J'accepte les CGU », obligatoire : la validation échoue tant qu'elle n'est pas cochée.
+ *
+ * @param props props de Checkbox (name, isRequired...)
+ */
+export function CGUInput(props: CheckboxProps) {
     return (
         <Checkbox
             {...props}
@@ -104,6 +156,13 @@ export function CGUInput({ ...props }: CheckboxProps) {
     )
 }
 
+/**
+ * Zone de texte sur plusieurs lignes (5 lignes) avec label et message d'erreur.
+ *
+ * @param label       texte du label
+ * @param placeholder texte indicatif
+ * @param props       autres props de TextField (name, isRequired, maxLength...)
+ */
 export function TextAreaInput({ label, placeholder, ...props }: { label: string, placeholder?: string } & TextFieldProps) {
     return (
         <TextField {...props}>
@@ -114,6 +173,16 @@ export function TextAreaInput({ label, placeholder, ...props }: { label: string,
     )
 }
 
+/**
+ * Groupe de cases à cocher, une par valeur. Chaque case cochée ajoute une entrée
+ * `name=valeur` au FormData (à lire avec formData.getAll(name)).
+ *
+ * @param label          titre du groupe
+ * @param checkboxValues valeurs proposées, qui servent aussi de libellés
+ * @param props          autres props de CheckboxGroup (name, defaultValue...)
+ * @example
+ * <CheckBoxInput name="equipments" label="Équipements" checkboxValues={EQUIPMENTS} />
+ */
 export function CheckBoxInput({ label, checkboxValues, ...props }: { label: string, checkboxValues: string[] } & CheckboxGroupProps) {
     return (
         <CheckboxGroup {...props}>
@@ -135,13 +204,21 @@ export function CheckBoxInput({ label, checkboxValues, ...props }: { label: stri
     )
 }
 
+/**
+ * Groupe de tags sélectionnables (des cases à cocher qui ressemblent à des pastilles).
+ * Même comportement que CheckBoxInput, seul l'aspect change.
+ *
+ * @param label      titre du groupe
+ * @param tagsValues tags proposés, qui servent aussi de libellés
+ * @param props      autres props de CheckboxGroup (name, defaultValue...)
+ */
 export function TagsInput({ label, tagsValues, ...props }: { label: string, tagsValues: string[] } & CheckboxGroupProps) {
     return (
         <CheckboxGroup {...props}>
             <Label className="col-span-2">{label}</Label>
             {
-                tagsValues.map((value, i) =>
-                    <Checkbox key={`${value}-${i}`} value={value} className="group">
+                tagsValues.map((value) =>
+                    <Checkbox key={value} value={value} className="group">
                         <Checkbox.Content className="bg-kasa-gris-light cursor-pointer justify-center h-8 rounded-[5px] border border-kasa-gris-light px-4 py-2 group-data-[selected=true]:bg-kasa-main-red group-data-[selected=true]:text-white group-data-[selected=true]:border-kasa-main-red group-data-[focus-visible=true]:outline-2 group-data-[focus-visible=true]:outline-kasa-main-red">
                             <Label className="text-[12px] font-normal text-kasa-gris-dark group-data-[selected=true]:text-white">{value}</Label>
                         </Checkbox.Content>
