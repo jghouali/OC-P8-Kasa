@@ -5,8 +5,14 @@ import { API_URL, apiRequest, KasaError, KasaOk } from "../api";
 import { getSessionUser } from "../session";
 import { PropertyToCreate, PropertyDetail } from "../properties";
 
+/**
+ * Ajoute un logement aux favoris de l'utilisateur connecté.
+ *
+ * @param id id du logement
+ * @returns KasaOk si c'est fait, sinon une KasaError
+ */
 export async function addPropertyToFavorite(id: string): Promise<KasaOk | KasaError> {
-    const result = await apiRequest<KasaOk>(`/api/properties/${id}/favorite`, { method: "POST" })
+    const result = await apiRequest<KasaOk>(`/api/properties/${encodeURIComponent(id)}/favorite`, { method: "POST" })
 
     if ("error" in result) return { error: result.error }
 
@@ -19,8 +25,14 @@ export async function addPropertyToFavorite(id: string): Promise<KasaOk | KasaEr
     return { error: "Réponse invalide de l'API" }
 }
 
+/**
+ * Retire un logement des favoris de l'utilisateur connecté.
+ *
+ * @param id id du logement
+ * @returns KasaOk si c'est fait, sinon une KasaError
+ */
 export async function removePropertyFromFavorite(id: string): Promise<KasaOk | KasaError> {
-    const result = await apiRequest<KasaOk>(`/api/properties/${id}/favorite`, { method: "DELETE" })
+    const result = await apiRequest<KasaOk>(`/api/properties/${encodeURIComponent(id)}/favorite`, { method: "DELETE" })
 
     if ("error" in result) return { error: result.error }
 
@@ -33,6 +45,14 @@ export async function removePropertyFromFavorite(id: string): Promise<KasaOk | K
     return { error: "Réponse invalide de l'API" }
 }
 
+/**
+ * Crée un logement. Vérifie côté serveur le titre, les images et leur provenance
+ * (elles doivent venir des uploads de l'API).
+ * Sans hôte complet (prénom et nom), l'utilisateur connecté devient l'hôte.
+ *
+ * @param propertyData données du logement, avec les URL des images déjà envoyées
+ * @returns le logement créé, ou une KasaError
+ */
 export async function addProperty(propertyData: Partial<PropertyToCreate>): Promise<PropertyDetail | KasaError> {
     const user = await getSessionUser()
     if (!user) return { error: "Vous devez être connecté pour ajouter un logement" }
@@ -48,9 +68,27 @@ export async function addProperty(propertyData: Partial<PropertyToCreate>): Prom
         return { error: "Images invalides" }
     }
 
-    const body = propertyData.host?.firstname && propertyData.host?.lastname
-        ? { ...propertyData, host_id: undefined }
-        : { ...propertyData, host: undefined, host_id: user.id }
+    if (!Number.isFinite(propertyData.price_per_night) || propertyData.price_per_night! <= 0) {
+        return { error: "Le prix par nuit doit être un nombre positif" }
+    }
+
+    // Seuls les champs prévus partent à l'API
+    const fields = {
+        title: propertyData.title,
+        description: propertyData.description,
+        cover: propertyData.cover,
+        location: propertyData.location,
+        price_per_night: propertyData.price_per_night,
+        pictures: propertyData.pictures,
+        equipments: propertyData.equipments,
+        tags: propertyData.tags,
+    }
+
+    // Si un prénom et un nom sont fourni pour l'hôte, on transmet. Sinon, l'utilisateur connecté devient l'hôte
+    const host = propertyData.host
+    const body = host?.firstname && host?.lastname
+        ? { ...fields, host: { firstname: host.firstname, lastname: host.lastname, picture: host.picture } }
+        : { ...fields, host_id: user.id }
 
     const result = await apiRequest<PropertyDetail>("/api/properties", { method: "POST", body })
     if ("error" in result) return { error: result.error }
@@ -59,8 +97,15 @@ export async function addProperty(propertyData: Partial<PropertyToCreate>): Prom
     return result
 }
 
+/**
+ * Modifie un logement (PATCH : seuls les champs fournis changent).
+ *
+ * @param propertyId   id du logement
+ * @param propertyData champs à modifier
+ * @returns le logement modifié, ou une KasaError
+ */
 export async function updateProperty(propertyId: string, propertyData: Partial<PropertyToCreate>): Promise<PropertyDetail | KasaError> {
-    const result = await apiRequest<PropertyDetail>(`/api/properties/${propertyId}`, { method: "PATCH", body: propertyData })
+    const result = await apiRequest<PropertyDetail>(`/api/properties/${encodeURIComponent(propertyId)}`, { method: "PATCH", body: propertyData })
 
     if ("error" in result) { return { error: result.error } }
     return result
