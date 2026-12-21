@@ -1,6 +1,15 @@
 import { NextRequest, NextResponse } from "next/server"
 import { verifySession } from "./app/lib/session"
 
+/**
+ * Proxy Next exécuté avant chaque page :
+ * - session valide sur /login, /register ou /recover : redirection vers /
+ * - pas de session valide sur /ajouter, /favoris ou /messages (et leurs sous-pages) : redirection vers /login
+ * - token invalide ou expiré : le cookie est supprimé
+ *
+ * @param request requête entrante
+ * @returns la redirection, ou NextResponse.next() pour continuer
+ */
 export function proxy(request: NextRequest) {
     const token = request.cookies.get("token")?.value;
     const verifiedSession = token ? verifySession(token) : false;
@@ -22,6 +31,7 @@ export function proxy(request: NextRequest) {
     return response;
 }
 
+/** Routes concernées par le proxy : tout sauf /api, les fichiers statiques et les images Next. */
 export const config = {
     matcher: [
         // Exclusion de /api, du contenu statique, du favicon, etc...
