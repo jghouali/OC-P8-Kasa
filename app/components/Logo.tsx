@@ -1,5 +1,11 @@
 import { useId } from "react";
 
+/**
+ * Logo Kasa.
+ *
+ * @param variant   "picto" pour la version réduite, sinon le logo complet
+ * @param className classes à ajouter
+ */
 export default function Logo({ variant, className }: { variant?: string, className?: string }) {
     const id = useId();
 

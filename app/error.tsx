@@ -2,6 +2,11 @@
 
 import Link from "next/link"
 
+/**
+ * Page d'erreur (error boundary de Next), avec un bouton pour réessayer.
+ *
+ * @param retry relance le rendu du segment en erreur
+ */
 export default function Error({ retry }: { error: unknown, retry: () => void }) {
     return (
 

@@ -1,5 +1,6 @@
 import { Skeleton } from "@heroui/react";
 
+/** Squelette de chargement de la liste des logements (6 cartes). */
 export default function PropertiesSkeleton() {
     return (
         <ul aria-hidden="true" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6 w-full">
@@ -18,6 +19,7 @@ export default function PropertiesSkeleton() {
     )
 }
 
+/** Squelette de chargement de la page d'un logement (photos, description, hôte). */
 export function PropertyDetailSkeleton() {
     return (
         <div aria-hidden="true" className="grid grid-cols-1 lg:grid-cols-3 gap-2.5 items-start">

@@ -96,13 +96,21 @@
   p { @apply text-sm font-normal text-black}
 
   ::selection { @apply bg-accent text-accent-foreground; }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-4 outline-kasa-main-red rounded-sm;
+  }
 }
 
 /* --------------------------------------------------------------------------
    4. Components
    -------------------------------------------------------------------------- */
 @layer components {
-  .link { @apply hover:no-underline; }
+  /* react-aria utilise ces pseudo-classes et attributs data-* pour l'underline des lien link */
+  .link:hover,
+  .link[data-hovered="true"],
+  .link:active,
+  .link[data-pressed="true"] { @apply no-underline; }
 
   .input { @apply w-auto h-10 bg-white border border-kasa-gris-light shadow-none; }
 

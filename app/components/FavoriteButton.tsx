@@ -5,6 +5,13 @@ import { addPropertyToFavorite, removePropertyFromFavorite } from "../lib/action
 import Icon from "./Icon";
 import { toast } from "@heroui/react";
 
+/**
+ * Bouton cœur qui ajoute ou retire un logement des favoris. Affiche un toast en cas d'erreur.
+ *
+ * @param isFavorite true si le logement est déjà en favori
+ * @param title      titre du logement, pour le libellé accessible
+ * @param id         id du logement
+ */
 export default function FavoriteButton({ isFavorite = false, title, id }: { isFavorite: boolean, title: string, id: string }) {
     const [isPending, startTransition] = useTransition()
     function toggleFavorite() {

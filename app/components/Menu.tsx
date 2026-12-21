@@ -5,7 +5,11 @@ import Icon from "./Icon";
 import { Disclosure, DisclosureBody, DisclosureContent, DisclosureTrigger, Link, Separator } from "@heroui/react";
 import { useState } from "react";
 
-
+/**
+ * En-tête du site : menu déroulant sur mobile, barre de navigation sur grand écran.
+ *
+ * @param className classes à ajouter
+ */
 export default function Menu({ className = "" }) {
     const [menuExpanded, setMenuExpanded] = useState(false)
     return (
@@ -48,8 +52,8 @@ export default function Menu({ className = "" }) {
 
                 {/* Menu de Gauche */}
                 <div className="flex gap-7">
-                    <Link href="/" className="text-sm font-normal text-foreground">Accueil</Link>
-                    <Link href="/a-propos" className="text-sm font-normal text-foreground">À propos</Link>
+                    <Link href="/" className="text-sm font-normal text-foreground hover:font-bold hover:text-kasa-main-red">Accueil</Link>
+                    <Link href="/a-propos" className="text-sm font-normal text-foreground hover:font-bold hover:text-kasa-main-red">À propos</Link>
                 </div>
 
                 {/* Bouton Logo */}
@@ -57,32 +61,18 @@ export default function Menu({ className = "" }) {
                     <Link href="/" aria-label="Kasa, accueil">
                         <Logo />
                     </Link>
-
-                    <div className="absolute top-15 left-1/2 -translate-x-1/2 pt-2
-                    invisible opacity-0 -translate-y-8
-                    group-hover:visible group-hover:opacity-100 group-hover:translate-y-0
-                    group-focus-within:visible group-focus-within:opacity-100 group-focus-within:translate-y-0
-                    transition-all duration-300 ease-out">
-                        <button
-                            type="button"
-                            aria-label="Rechercher un logement"
-                            className="flex items-center gap-2 px-8 py-2 rounded-full bg-white shadow-md text-sm text-kasa-main-red whitespace-nowrap cursor-pointer hover:bg-kasa-gris-light"
-                        >
-                            <Icon name="search" className="size-8" />
-                        </button>
-                    </div>
                 </div>
 
-                <Link href="/ajouter" className="text-sm font-normal text-kasa-main-red">+ Ajouter un logement</Link>
+                <Link href="/ajouter" aria-label="Ajouter un logement" className="text-sm font-normal text-kasa-main-red hover:font-bold hover:text-kasa-main-red">+ Ajouter un logement</Link>
                 <div className="flex gap-2 items-center">
-                    <Link href="/favoris" aria-label="Favoris">
-                        <Icon name="favoris" className="text-kasa-main-red" />
+                    <Link href="/favoris" aria-label="Favoris" className="group">
+                        <Icon name="favoris" className="text-kasa-main-red group-hover:stroke-[1.5]" />
                     </Link>
                     <span aria-hidden="true">
                         <Icon name="separator" className="text-kasa-main-red h-1.75 w-1" />
                     </span>
-                    <Link href="/messages" aria-label="Messagerie">
-                        <Icon name="messages" className="text-kasa-main-red" />
+                    <Link href="/messages" aria-label="Messagerie" className="group">
+                        <Icon name="messages" className="text-kasa-main-red group-hover:stroke-1" />
                     </Link>
                 </div>
             </nav>
