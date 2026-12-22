@@ -4,18 +4,105 @@ import Carroussel from "@/app/components/Caroussel";
 import ContactHost from "@/app/components/ContactHost";
 import Icon from "@/app/components/Icon";
 import { PropertyDetailSkeleton } from "@/app/components/Skeleton";
-import { getPropertiesDetail } from "@/app/lib/properties";
+import { cachedGetPropertiesDetail, PropertyDetail as PropertyDetailType } from "@/app/lib/properties";
+import { baseOpenGraph, jsonLd, publicImageUrl, SITE_URL } from "@/app/lib/seo";
+import type { Metadata } from "next";
 import { getSessionUser } from "@/app/lib/session";
 import { Chip } from "@heroui/react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ReactNode, Suspense, ViewTransition } from "react";
+import Link from "next/link";
 
+/** Paramètres de l'URL /logements/[slug]. */
 type PropertySlugPageParams = { slug: string }
 
+/**
+ * Métadonnées de la page : titre, description, URL et aperçu Open Graph (photo de couverture).
+ *
+ * @param params paramètres de l'URL (slug)
+ */
+export async function generateMetadata({ params }: PageProps<"/logements/[slug]">): Promise<Metadata> {
+    const { slug } = await params
+    const property = await cachedGetPropertiesDetail(slug)
+    if ("error" in property) return {}
+
+    const title = `${property.title} à ${property.location}`
+    // une description courte : les moteurs coupent vers 155 caractères
+    const description = property.description.length > 155
+        ? property.description.slice(0, 152).trimEnd() + "..."
+        : property.description
+    const url = `/logements/${property.slug}`
+
+    return {
+        title,
+        description,
+        alternates: { canonical: url },
+        openGraph: {
+            ...baseOpenGraph,
+            url,
+            title,
+            description,
+            images: [{ url: publicImageUrl(property.cover), alt: `Photo de ${property.title}` }],
+        },
+    }
+}
+
+/**
+ * Données structurées Schema.org de l'annonce : l'offre de location (prix par nuit, hôte)
+ * et le logement proposé (Accommodation, imbriqué dans l'offre).
+ *
+ * @param property le logement
+ */
+function propertyJsonLd(property: PropertyDetailType) {
+    const url = `${SITE_URL}/logements/${property.slug}`
+    return {
+        "@context": "https://schema.org",
+        "@type": "Offer",
+        "@id": `${url}#offre`,
+        url,
+        price: property.price_per_night,
+        priceCurrency: "EUR",
+        priceSpecification: {
+            "@type": "UnitPriceSpecification",
+            price: property.price_per_night,
+            priceCurrency: "EUR",
+            unitCode: "DAY",
+            unitText: "nuit",
+        },
+        offeredBy: { "@type": "Person", name: `${property.host.firstname} ${property.host.lastname}` },
+        // le logement proposé : Schema.org ne relie que de l'offre vers le logement
+        itemOffered: {
+            "@type": "Accommodation",
+            name: property.title,
+            description: property.description,
+            image: property.pictures.map((picture) => publicImageUrl(picture)),
+            address: { "@type": "PostalAddress", addressLocality: property.location, addressCountry: "FR" },
+            amenityFeature: property.equipments.map((equipment) => (
+                { "@type": "LocationFeatureSpecification", name: equipment, value: true }
+            )),
+            keywords: property.tags.join(", "),
+            ...(property.ratings_count > 0 && {
+                aggregateRating: {
+                    "@type": "AggregateRating",
+                    ratingValue: property.rating_avg,
+                    ratingCount: property.ratings_count,
+                    bestRating: 5,
+                    worstRating: 1,
+                },
+            }),
+        },
+    }
+}
+
+/**
+ * Partie dynamique : le détail du logement et le bloc hôte.
+ * Logement introuvable : page 404. Autre erreur : error boundary.
+ *
+ * @param params paramètres de l'URL (slug)
+ */
 async function PropertyDetail({ params }: { params: Promise<PropertySlugPageParams> }): Promise<ReactNode> {
     const { slug } = await params;
-    const propertyDetail = await getPropertiesDetail(slug)
+    const propertyDetail = await cachedGetPropertiesDetail(slug)
 
     if ("error" in propertyDetail) {
         if (propertyDetail.status === 404) notFound()
@@ -27,6 +114,7 @@ async function PropertyDetail({ params }: { params: Promise<PropertySlugPagePara
 
     return (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-2.5 items-start">
+            <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(propertyJsonLd(propertyDetail))} />
 
             {/* Photos */}
             <Carroussel pictures={propertyDetail.pictures} />
@@ -96,6 +184,11 @@ async function PropertyDetail({ params }: { params: Promise<PropertySlugPagePara
     )
 }
 
+/**
+ * Page d'un logement.
+ *
+ * @param params paramètres de l'URL (slug)
+ */
 export default function PropertyPage({ params }: PageProps<"/logements/[slug]">) {
     return (
         <ViewTransition enter="page-enter" exit="page-exit" default="none">

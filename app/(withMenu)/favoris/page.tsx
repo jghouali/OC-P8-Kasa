@@ -3,11 +3,15 @@ import { getFavoriteProperties, ListPropertiesElement } from "../../lib/properti
 import { Card, CardHeader } from "@heroui/react";
 import Link from "next/link";
 import Image from 'next/image'
-import FavoriteButton from "../../components/FavoriteButton";
-import PropertiesSkeleton from "../../components/Skeleton";
-import { KasaError } from "../../lib/api";
-import { getSessionUser } from "../../lib/session";
+import FavoriteButton from "@components/FavoriteButton";
+import PropertiesSkeleton from "@components/Skeleton";
+import { KasaError } from "@lib/api";
+import { getSessionUser } from "@lib/session";
+import type { Metadata } from "next";
 
+export const metadata: Metadata = { title: "Mes favoris", robots: { index: false, follow: false } }
+
+/** Partie dynamique : les favoris de l'utilisateur connecté (liste vide sans session ou en cas d'erreur). */
 async function Properties() {
     const user = await getSessionUser()
     let favoriteProperties: ListPropertiesElement[] | KasaError
@@ -64,7 +68,8 @@ async function Properties() {
     )
 }
 
-export default function Home() {
+/** Page des favoris. */
+export default function Favoris() {
     return (
         <ViewTransition enter="page-enter" exit="page-exit" default="none">
             <div className="flex flex-col gap-10 w-full max-w-290.25 2xl:max-w-4/5 mx-auto px-4 lg:px-6 pt-15 pb-12.75 lg:py-10">

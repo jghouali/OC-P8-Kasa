@@ -2,7 +2,17 @@ import Image from 'next/image'
 import BannerTopImage from '../../../public/images/banner-top-apropos.jpg'
 import ImageApropos from '../../../public/images/image-apropos.jpg'
 import { ViewTransition } from 'react'
+import type { Metadata } from 'next'
+import { baseOpenGraph } from '@/app/lib/seo'
 
+export const metadata: Metadata = {
+    title: "À propos",
+    description: "Kasa met en relation voyageurs et propriétaires : notre histoire, notre mission et nos valeurs.",
+    alternates: { canonical: "/a-propos" },
+    openGraph: { ...baseOpenGraph, url: "/a-propos" },
+}
+
+/** Page « À propos ». */
 export default function APropos() {
     return (
         <ViewTransition enter="page-enter" exit="page-exit" default="none">

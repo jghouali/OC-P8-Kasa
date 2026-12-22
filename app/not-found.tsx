@@ -1,6 +1,9 @@
 import { Link } from "@heroui/react";
 import Footer from "@components/Footer";
 import Menu from "@components/Menu";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Page introuvable" }
 
 /**
  * Page 404 : URL inconnue ou notFound() appelé par une page.

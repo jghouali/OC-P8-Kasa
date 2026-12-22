@@ -7,7 +7,34 @@ import BannerTopImage from '../../public/images/banner-top-home.jpg'
 import FavoriteButton from "../components/FavoriteButton";
 import PropertiesSkeleton from "../components/Skeleton";
 import { getSessionUser } from "../lib/session";
+import type { Metadata } from "next";
+import { SITE_URL, baseOpenGraph, jsonLd } from "../lib/seo";
 
+export const metadata: Metadata = {
+  // titre complet, sans le suffixe "- Kasa" du layout
+  title: { absolute: "Kasa : location d’appartements et de maisons entre particuliers" },
+  description: "Trouvez un logement chez un particulier : appartements, maisons et studios partout en France. Réservez en quelques clics sur Kasa.",
+  alternates: { canonical: "/" },
+  openGraph: { ...baseOpenGraph, url: "/" },
+}
+
+/** Schema.org : le site et l'entreprise (affichés par les moteurs dans les résultats de recherche). */
+const homeJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "Kasa",
+  url: SITE_URL,
+  description: "Location d’appartements et de maisons entre particuliers, partout en France.",
+  inLanguage: "fr-FR",
+  publisher: {
+    "@type": "Organization",
+    name: "Kasa",
+    url: SITE_URL,
+    description: "Kasa met en relation voyageurs et propriétaires.",
+  },
+}
+
+/** Partie dynamique : tous les logements, avec les favoris de l'utilisateur connecté marqués. */
 async function Properties() {
   const properties = await getProperties()
   const user = await getSessionUser()
@@ -24,53 +51,72 @@ async function Properties() {
     })
   )
 
+  /** Schema.org : la liste des logements affichés, chacun renvoyant vers sa page. */
+  const listJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Logements disponibles",
+    numberOfItems: properties.length,
+    itemListElement: properties.map((property, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      url: `${SITE_URL}/logements/${property.slug}`,
+      name: property.title,
+    })),
+  }
+
   return (
-    <ul aria-label="Liste des hébergements disponibles" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6 w-full">
-      {mappedProperties.map((property, i) => (
-        <li key={property.id} className="flex flex-col w-full mx-auto max-w-88.75 h-138">
-          <Card className="flex flex-col relative p-0 gap-0 rounded-[10px] overflow-hidden shadow-none">
-            <div className="flex flex-col relative h-94">
-              <Image
-                src={property.cover}
-                alt={`Photo de ${property.title}`}
-                fill
-                sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-                loading={i < 3 ? "eager" : "lazy"}
-                className="object-cover"
-              />
-            </div>
-
-            <CardHeader className="flex flex-col h-44 justify-between p-6 pt-4 ">
-              <div className="flex flex-col gap-2">
-                <h2 className="text-[18px] font-medium">
-                  {/* after:absolute after:inset-0 : le lien couvre toute la carte */}
-                  <Link href={`/logements/${property.slug}`} className="no-underline text-kasa-noir after:absolute after:inset-0">
-                    {property.title}
-                  </Link>
-                </h2>
-                <p className="text-kasa-gris-dark">{property.location}</p>
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(listJsonLd)} />
+      <ul aria-label="Liste des hébergements disponibles" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6 w-full">
+        {mappedProperties.map((property, i) => (
+          <li key={property.id} className="flex flex-col w-full mx-auto max-w-88.75 h-138">
+            <Card className="flex flex-col relative p-0 gap-0 rounded-[10px] overflow-hidden shadow-none">
+              <div className="flex flex-col relative h-94">
+                <Image
+                  src={property.cover}
+                  alt={`Photo de ${property.title}`}
+                  fill
+                  sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+                  loading={i < 3 ? "eager" : "lazy"}
+                  className="object-cover"
+                />
               </div>
-              <div className="flex flex-col">
-                <span className="sr-only">{`${property.price_per_night} euros par nuit`} </span>
-                <p aria-hidden className="text-kasa-gris-dark">
-                  <strong className="font-medium text-kasa-noir">{property.price_per_night}€</strong> par nuit
-                </p>
-              </div>
-            </CardHeader>
 
-            <FavoriteButton isFavorite={property.favorite} id={property.id} title={property.title} />
-          </Card>
-        </li>
-      ))
-      }
-    </ul >
+              <CardHeader className="flex flex-col h-44 justify-between p-6 pt-4 ">
+                <div className="flex flex-col gap-2">
+                  <h2 className="text-[18px] font-medium">
+                    {/* after:absolute after:inset-0 : le lien couvre toute la carte */}
+                    <Link href={`/logements/${property.slug}`} className="no-underline text-kasa-noir after:absolute after:inset-0">
+                      {property.title}
+                    </Link>
+                  </h2>
+                  <p className="text-kasa-gris-dark">{property.location}</p>
+                </div>
+                <div className="flex flex-col">
+                  <span className="sr-only">{`${property.price_per_night} euros par nuit`} </span>
+                  <p aria-hidden className="text-kasa-gris-dark">
+                    <strong className="font-medium text-kasa-noir">{property.price_per_night}€</strong> par nuit
+                  </p>
+                </div>
+              </CardHeader>
+
+              <FavoriteButton isFavorite={property.favorite} id={property.id} title={property.title} />
+            </Card>
+          </li>
+        ))
+        }
+      </ul>
+    </>
   )
 }
 
+/** Page d'accueil. */
 export default function Home() {
   return (
     <ViewTransition enter="page-enter" exit="page-exit" default="none">
       <div className="flex flex-col gap-10 w-full max-w-290.25 2xl:max-w-4/5 mx-auto px-4 lg:px-6 pt-15 pb-12.75 lg:py-10">
+        <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(homeJsonLd)} />
 
         {/* Intro */}
         <section className="flex flex-col items-center gap-10 text-center">

@@ -2,13 +2,22 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "@/app/globals.css";
 import Providers from "@components/Provider";
+import { baseOpenGraph, SITE_URL } from "@lib/seo";
 
 /** Police Inter, exposée dans la variable CSS --font-inter. */
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
-    title: "Kasa",
+    // base des URL relatives (canonical, images Open Graph)
+    metadataBase: new URL(SITE_URL),
+    // les pages ne donnent que leur titre : « Inscription » devient « Inscription - Kasa »
+    title: { default: "Kasa : location d’appartements et de maisons entre particuliers", template: "%s - Kasa" },
     description: "Location d’appartements et de maisons entre particuliers",
+    applicationName: "Kasa",
+    // les balises pour Facebook, LinkedIn, Twitter...
+    openGraph: { ...baseOpenGraph },
+    // les balises twitter recupère title, description, image de OpenGraph, quand il manque les balises twitter
+    twitter: { card: "summary_large_image" },
 };
 
 /**
