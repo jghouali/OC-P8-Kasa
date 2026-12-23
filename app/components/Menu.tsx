@@ -24,22 +24,22 @@ export default function Menu({ className = "" }) {
                     <DisclosureContent>
                         <DisclosureBody>
                             <nav aria-label="Menu principal" className="flex flex-col gap-7 pt-10">
-                                <Link href="/" className="text-2xl font-normal text-foreground">
+                                <Link onPress={() => setMenuExpanded(false)} href="/" className="text-2xl font-normal text-foreground">
                                     Accueil
                                 </Link>
                                 <Separator />
-                                <Link href="/a-propos" className="text-2xl font-normal text-foreground">
+                                <Link onPress={() => setMenuExpanded(false)} href="/a-propos" className="text-2xl font-normal text-foreground">
                                     À propos
                                 </Link>
                                 <Separator />
-                                <Link href="/messages" className="text-2xl font-normal text-foreground">
+                                <Link onPress={() => setMenuExpanded(false)} href="/messages" className="text-2xl font-normal text-foreground">
                                     Messagerie
                                 </Link>
                                 <Separator />
-                                <Link href="/favoris" className="text-2xl font-normal text-foreground">
+                                <Link onPress={() => setMenuExpanded(false)} href="/favoris" className="text-2xl font-normal text-foreground">
                                     Favoris
                                 </Link>
-                                <Link href="/ajouter" className="button button--primary text-white h-9 w-50 mt-3 ">
+                                <Link onPress={() => setMenuExpanded(false)} href="/ajouter" className="button button--primary text-white h-9 w-50 mt-3 ">
                                     Ajouter un logement
                                 </Link>
                             </nav>
