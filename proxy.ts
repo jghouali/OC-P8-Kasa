@@ -4,7 +4,7 @@ import { verifySession } from "./app/lib/session"
 /**
  * Proxy Next exécuté avant chaque page :
  * - session valide sur /login, /register ou /recover : redirection vers /
- * - pas de session valide sur /ajouter, /favoris ou /messages (et leurs sous-pages) : redirection vers /login
+ * - pas de session valide sur /ajouter ou /messages (et leurs sous-pages) : redirection vers /login
  * - token invalide ou expiré : le cookie est supprimé
  *
  * @param request requête entrante
@@ -14,7 +14,9 @@ export function proxy(request: NextRequest) {
     const token = request.cookies.get("token")?.value;
     const verifiedSession = token ? verifySession(token) : false;
 
-    const isProtected = ["/ajouter", "/favoris", "/messages"];
+    // pages qui demandent une session (sous-pages comprises)
+    const isProtected = ["/ajouter", "/messages"];
+    // pages réservées aux visiteurs non connectés
     const isGuestOnly = ["/login", "/register", "/recover"];
 
     // on a une session valide mais on demande une page isGuestOnly, on redirige vers /

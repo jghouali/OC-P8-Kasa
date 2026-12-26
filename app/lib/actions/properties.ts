@@ -3,7 +3,8 @@
 import { refresh } from "next/cache";
 import { API_URL, apiRequest, KasaError, KasaOk } from "../api";
 import { getSessionUser } from "../session";
-import { PropertyToCreate, PropertyDetail } from "../properties";
+import { getFavoriteProperties, PropertyToCreate, PropertyDetail } from "../properties";
+import { type StoredFavorites } from "@components/FavoriteButton";
 
 /**
  * Ajoute un logement aux favoris de l'utilisateur connecté.
@@ -16,12 +17,7 @@ export async function addPropertyToFavorite(id: string): Promise<KasaOk | KasaEr
 
     if ("error" in result) return { error: result.error }
 
-    if ("ok" in result) {
-        refresh()
-        return {
-            ok: true
-        }
-    }
+    if ("ok" in result) return { ok: true }
     return { error: "Réponse invalide de l'API" }
 }
 
@@ -36,13 +32,39 @@ export async function removePropertyFromFavorite(id: string): Promise<KasaOk | K
 
     if ("error" in result) return { error: result.error }
 
-    if ("ok" in result) {
-        refresh()
-        return {
-            ok: true
-        }
-    }
+    if ("ok" in result) return { ok: true }
     return { error: "Réponse invalide de l'API" }
+}
+
+/**
+ * Synchronise les favoris du navigateur avec le compte connecté.
+ * - Favoris de visiteur (owner null) : les ids sont ajoutés au compte (doublons ignorés par le backend).
+ * - Copie d'un compte (owner non null) : rien n'est envoyé, elle sera remplacée par la liste du compte.
+ * Dans les deux cas, renvoie la liste du compte, qui fait foi.
+ *
+ * @param favoriteStore favoris du localStorage ; ils viennent du navigateur et sont donc vérifiés ici
+ * @returns les ids des favoris du compte (le plus récent d'abord), null sans session, ou une KasaError
+ */
+export async function syncFavorites(favoriteStore: StoredFavorites): Promise<string[] | null | KasaError> {
+    // sans session, il n'y a pas de compte à synchroniser
+    const user = await getSessionUser()
+    if (user == null) return null
+
+    // favoris de visiteur : on les ajoute au compte
+    if (favoriteStore?.owner == null) {
+        // ids venus du navigateur : seulement le format du backend (8 caractères hexadécimaux), sans doublon
+        const ids = Array.isArray(favoriteStore?.ids)
+            ? [...new Set(favoriteStore.ids.filter((id) => typeof id === "string" && /^[0-9A-F]{8}$/i.test(id)))]
+            : []
+
+        const result = await apiRequest<KasaOk>(`/api/users/${encodeURIComponent(user.id)}/favorites`, { method: "PATCH", body: { propertiesIds: ids } })
+
+        if ("error" in result) return { error: result.error }
+    }
+
+    const favorites = await getFavoriteProperties(user.id)
+    if ("error" in favorites) return favorites
+    return favorites.map((property) => property.id)
 }
 
 /**

@@ -1,14 +1,12 @@
 import { Suspense, ViewTransition } from "react";
-import { getFavoriteProperties, getProperties } from "../lib/properties";
+import { getProperties } from "@lib/properties";
 import { Card, CardContent, CardHeader } from "@heroui/react";
-import Link from "next/link";
 import Image from 'next/image'
 import BannerTopImage from '../../public/images/banner-top-home.jpg'
-import FavoriteButton from "../components/FavoriteButton";
-import PropertiesSkeleton from "../components/Skeleton";
-import { getSessionUser } from "../lib/session";
+import PropertyCard from "@components/PropertyCard";
+import PropertiesSkeleton from "@components/Skeleton";
 import type { Metadata } from "next";
-import { SITE_URL, baseOpenGraph, jsonLd } from "../lib/seo";
+import { SITE_URL, baseOpenGraph, jsonLd } from "@lib/seo";
 
 export const metadata: Metadata = {
   // titre complet, sans le suffixe "- Kasa" du layout
@@ -34,22 +32,10 @@ const homeJsonLd = {
   },
 }
 
-/** Partie dynamique : tous les logements, avec les favoris de l'utilisateur connecté marqués. */
+/** Partie dynamique : tous les logements (les coeurs lisent les favoris dans le contexte). */
 async function Properties() {
   const properties = await getProperties()
-  const user = await getSessionUser()
-
-  const favorites = user ? await getFavoriteProperties(user.id) : []
-  const favoriteProperties = "error" in favorites ? [] : favorites
-
   if ("error" in properties) return <div className="flex justify-center">{properties.error}</div>;
-
-  const mappedProperties = properties.map(
-    (property) => ({
-      ...property,
-      favorite: favoriteProperties.some((favoriteProperty) => (favoriteProperty.id === property.id))
-    })
-  )
 
   /** Schema.org : la liste des logements affichés, chacun renvoyant vers sa page. */
   const listJsonLd = {
@@ -69,43 +55,7 @@ async function Properties() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(listJsonLd)} />
       <ul aria-label="Liste des hébergements disponibles" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6 w-full">
-        {mappedProperties.map((property, i) => (
-          <li key={property.id} className="flex flex-col w-full mx-auto max-w-88.75 h-138">
-            <Card className="flex flex-col relative p-0 gap-0 rounded-[10px] overflow-hidden shadow-none">
-              <div className="flex flex-col relative h-94">
-                <Image
-                  src={property.cover}
-                  alt={`Photo de ${property.title}`}
-                  fill
-                  sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-                  loading={i < 3 ? "eager" : "lazy"}
-                  className="object-cover"
-                />
-              </div>
-
-              <CardHeader className="flex flex-col h-44 justify-between p-6 pt-4 ">
-                <div className="flex flex-col gap-2">
-                  <h2 className="text-[18px] font-medium">
-                    {/* after:absolute after:inset-0 : le lien couvre toute la carte */}
-                    <Link href={`/logements/${property.slug}`} className="no-underline text-kasa-noir after:absolute after:inset-0">
-                      {property.title}
-                    </Link>
-                  </h2>
-                  <p className="text-kasa-gris-dark">{property.location}</p>
-                </div>
-                <div className="flex flex-col">
-                  <span className="sr-only">{`${property.price_per_night} euros par nuit`} </span>
-                  <p aria-hidden className="text-kasa-gris-dark">
-                    <strong className="font-medium text-kasa-noir">{property.price_per_night}€</strong> par nuit
-                  </p>
-                </div>
-              </CardHeader>
-
-              <FavoriteButton isFavorite={property.favorite} id={property.id} title={property.title} />
-            </Card>
-          </li>
-        ))
-        }
+        {properties.map((property, i) => <PropertyCard key={property.id} property={property} eager={i < 3} />)}
       </ul>
     </>
   )

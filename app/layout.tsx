@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "@/app/globals.css";
-import Providers from "@components/Provider";
 import { baseOpenGraph, SITE_URL } from "@lib/seo";
+import { Suspense } from "react";
+import { FavoritesSync } from "./components/FavoriteSync";
+import RootProviders from "./components/Provider";
 
 /** Police Inter, exposée dans la variable CSS --font-inter. */
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -33,15 +35,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             className={`${inter.variable} scrollbar-thin scrollbar-thumb-kasa-main-red scrollbar-track-transparent scrollbar-gutter-stable`}
         >
             <body className="flex flex-col min-h-screen">
-                <a
-                    href="#contenu"
+                <a href="#contenu"
                     className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-kasa-main-red"
-                >
-                    Aller au contenu
-                </a>
-                <Providers>
+                > Aller au contenu </a>
+                <RootProviders>
                     {children}
-                </Providers>
+                    <Suspense>
+                        <FavoritesSync />
+                    </Suspense>
+                </RootProviders>
             </body>
         </html>
     );
