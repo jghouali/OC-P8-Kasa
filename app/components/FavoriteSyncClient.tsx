@@ -1,21 +1,21 @@
 "use client"
 
 import { use, useEffect } from "react"
-import { FavoritesContext, getFavoritesInLocalStorage, SessionContext } from "./Provider"
+import { getFavoritesInLocalStorage, SessionContext } from "./Provider"
 import { syncFavorites } from "@actions/properties"
 import { EMPTY, writeFavoriteInLocalStorage } from "./FavoriteButton"
 
 /**
  * Synchronise les favoris avec le compte connecté : ajoute ceux du visiteur (venus du localStorage),
  * puis renvoie la liste complète du backend.
+ * Ne réagit pas aux changements faits par les autres onglets.
  *
  * @param userId l'id de l'utilisateur courant
  */
 export default function FavoritesSyncClient({ userId }: { userId: number | null }) {
     const [, setUserId] = use(SessionContext)
-    const favoriteLocalStorage = use(FavoritesContext)
 
-    // fourni le userId au context
+    // fournit le userId au context
     useEffect(() => setUserId(userId), [userId, setUserId])
 
     useEffect(() => {
@@ -37,7 +37,7 @@ export default function FavoritesSyncClient({ userId }: { userId: number | null 
         })
 
         return () => { cancelled = true }
-    }, [favoriteLocalStorage?.owner, userId])
+    }, [userId])
 
     return null
 }
