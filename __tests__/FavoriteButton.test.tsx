@@ -4,14 +4,15 @@ import { act, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import FavoriteButton from "@components/FavoriteButton"
 import { addPropertyToFavorite, removePropertyFromFavorite, syncFavorites } from "@actions/properties"
-import FavoritesSyncClient from "@/app/components/FavoriteSyncClient"
+import FavoritesSyncClient from "@components/FavoriteSyncClient"
 import { useSyncExternalStore } from "react"
-import { FavoritesContext, getFavoritesInLocalStorage, SessionContext, subscribeFavorites } from "@/app/components/Provider"
+import { FavoritesContext, SessionContext } from "@components/Provider"
+import { getFavoritesInLocalStorage, subscribeFavorites } from "@lib/favorites-store"
 
 vi.mock("@actions/properties", () => ({
     addPropertyToFavorite: vi.fn(async () => ({ ok: true })),
     removePropertyFromFavorite: vi.fn(async () => ({ ok: true })),
-    syncFavorites: vi.fn(async ({ _, ids }) => ["z", "y", "x", ...ids]),
+    syncFavorites: vi.fn(async ({ ids }) => ["z", "y", "x", ...ids]),
 }))
 
 const KEY = "kasa-favoris"
@@ -69,9 +70,15 @@ describe("FavoriteButton : Affichage", () => {
         expect(screen.getByRole("button").children[0]).toHaveClass("group-hover:text-kasa-main-red")
     })
 
-    test("localStorage invalide : aucun favori, pas d'erreur", () => {
+    test("localStorage qui n'est pas du JSON : aucun favori, pas d'erreur", () => {
         localStorage.setItem(KEY, "{pas du json")
-        render(<FavoriteButton id={ID} title="Titre Test" />)
+        render(<TestProvider><FavoriteButton id={ID} title="Titre Test" /></TestProvider>)
+        expect(screen.getByRole("button")).toHaveAttribute("aria-pressed", "false")
+    })
+
+    test("localStorage au mauvais format : aucun favori, pas d'erreur", () => {
+        localStorage.setItem(KEY, JSON.stringify({ owner: null, ids: ID }))
+        render(<TestProvider><FavoriteButton id={ID} title="Titre Test" /></TestProvider>)
         expect(screen.getByRole("button")).toHaveAttribute("aria-pressed", "false")
     })
 })

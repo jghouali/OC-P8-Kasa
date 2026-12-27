@@ -1,13 +1,13 @@
 "use client"
 
 import { use, useEffect } from "react"
-import { getFavoritesInLocalStorage, SessionContext } from "./Provider"
+import { SessionContext } from "@components/Provider"
 import { syncFavorites } from "@actions/properties"
-import { EMPTY, writeFavoriteInLocalStorage } from "./FavoriteButton"
+import { EMPTY, getFavoritesInLocalStorage, writeFavoriteInLocalStorage } from "@lib/favorites-store"
 
 /**
  * Synchronise les favoris avec le compte connecté : ajoute ceux du visiteur (venus du localStorage),
- * puis renvoie la liste complète du backend.
+ * puis synchronise la liste complète du backend.
  * Ne réagit pas aux changements faits par les autres onglets.
  *
  * @param userId l'id de l'utilisateur courant

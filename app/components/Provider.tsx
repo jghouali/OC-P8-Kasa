@@ -2,50 +2,21 @@
 
 import { useRouter } from "next/navigation";
 import { RouterProvider, Toast } from "@heroui/react";
-import { EMPTY, KEY, StoredFavorites } from "./FavoriteButton";
 import { createContext, useState, useSyncExternalStore } from "react";
+import { getFavoritesInLocalStorage, subscribeFavorites, type StoredFavorites } from "@lib/favorites-store";
 
-/** Les contextes */
+/**
+ * Favoris du localStorage, distribués à toute l'application.
+ * null tant que le localStorage n'est pas lu.
+ */
 export const FavoritesContext = createContext<StoredFavorites | null>(null)
-export const SessionContext = createContext<[number | null | undefined, (id: number | null | undefined) => void]>([null, () => { }])
 
 /**
- * Cache de getFavoritesInLocalStorage : dernière chaîne lue et l'objet qui lui correspond.
- * useSyncExternalStore exige le même objet tant que les données n'ont pas changé,
- * sinon il considère que le store change à chaque rendu et boucle.
+ * Session côté client : [id de l'utilisateur, setter].
+ * L'id vaut undefined tant que la session n'est pas connue, null sans session.
+ * Le setter est appelé par FavoritesSyncClient, qui reçoit l'id du serveur.
  */
-let lastRaw: string | null = null
-let lastValue: StoredFavorites = EMPTY
-
-/**
- * Lit les favoris dans le localStorage.
- * Renvoie le même objet tant que le contenu n'a pas changé (voir lastRaw / lastValue).
- *
- * @returns les favoris stockés, ou EMPTY si rien n'est enregistré
- */
-export function getFavoritesInLocalStorage(): StoredFavorites {
-    const raw = localStorage.getItem(KEY)
-    if (raw === null) { lastValue = EMPTY; return lastValue }
-    if (raw === lastRaw) return lastValue
-
-    lastRaw = raw
-    lastValue = JSON.parse(raw)
-    return lastValue
-}
-
-/**
- * Abonnement de useSyncExternalStore à l'événement "storage" (cet onglet et les autres).
- *
- * @param callback appelée à chaque changement
- * @returns la fonction de désabonnement
- */
-export function subscribeFavorites(callback: () => void) {
-    const onStorage = (e: StorageEvent) => {
-        if (e.key === KEY || e.key === null) callback()
-    }
-    window.addEventListener("storage", onStorage)
-    return () => window.removeEventListener("storage", onStorage)
-}
+export const SessionContext = createContext<[number | null | undefined, (id: number | null) => void]>([undefined, () => { }])
 
 /**
  * Fournisseurs côté client, autour de toute l'application :

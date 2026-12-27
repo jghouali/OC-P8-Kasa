@@ -1,10 +1,10 @@
 "use server"
 
 import { refresh } from "next/cache";
-import { API_URL, apiRequest, KasaError, KasaOk } from "../api";
-import { getSessionUser } from "../session";
-import { getFavoriteProperties, PropertyToCreate, PropertyDetail } from "../properties";
-import { type StoredFavorites } from "@components/FavoriteButton";
+import { API_URL, apiRequest, KasaError, KasaOk } from "@lib/api";
+import { getSessionUser } from "@lib/session";
+import { getFavoriteProperties, PropertyToCreate, PropertyDetail } from "@lib/properties";
+import { type StoredFavorites } from "@lib/favorites-store";
 
 /**
  * Ajoute un logement aux favoris de l'utilisateur connecté.

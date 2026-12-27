@@ -2,28 +2,10 @@
 
 import { use, useTransition } from "react";
 import Icon from "@components/Icon";
-import { FavoritesContext, getFavoritesInLocalStorage, SessionContext } from "./Provider";
-import { addPropertyToFavorite, removePropertyFromFavorite } from "../lib/actions/properties";
+import { FavoritesContext, SessionContext } from "./Provider";
+import { addPropertyToFavorite, removePropertyFromFavorite } from "@lib/actions/properties";
 import { toast } from "@heroui/react";
-
-/** Clé du localStorage. */
-export const KEY = "kasa-favoris"
-/** Aucun favori, pour un visiteur. */
-export const EMPTY: StoredFavorites = { owner: null, ids: [] }
-
-/**
- * Favoris stockés.
- * @property owner id du compte propriétaire, ou null pour un visiteur
- * @property ids   ids des logements, du plus récent au plus ancien
- */
-export type StoredFavorites = { owner: number | null, ids: string[] }
-
-export function writeFavoriteInLocalStorage({ owner, ids }: { owner: number | null, ids: string[] }) {
-    // Écrit les favoris et prévient cet onglet (événement storage),
-    // le navigateur ne prévient pas lui-même en js. 
-    localStorage.setItem(KEY, JSON.stringify({ owner: owner, ids: ids }));
-    window.dispatchEvent(new StorageEvent("storage", { key: KEY }))
-}
+import { getFavoritesInLocalStorage, writeFavoriteInLocalStorage } from "@lib/favorites-store";
 
 /**
  * Ajoute ou retire un logement des favoris : d'abord dans le localStorage (affichage immédiat),
@@ -37,7 +19,7 @@ export async function toggleFavorite(id: string, userId: number | null | undefin
     const current = getFavoritesInLocalStorage()
     const wasFavorite = current.ids.includes(id)
 
-    // on enlève la propriété si elle etait déjà favorite, sinon on l'ajoute
+    // on enlève la propriété si elle était déjà favorite, sinon on l'ajoute
     const next = wasFavorite ? current.ids.filter((x) => x !== id) : [id, ...current.ids]
     writeFavoriteInLocalStorage({ owner: current.owner, ids: next })
 
