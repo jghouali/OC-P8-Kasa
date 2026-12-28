@@ -44,8 +44,8 @@ async function Conversation({ params }: { params: Promise<{ id: string }> }) {
             </div>
         )}
 
-        {conversation.messages.length > 0 && <div className="flex flex-col-reverse flex-1 min-h-0 overflow-y-auto bg-kasa-light-orange focus-visible:-outline-offset-2">
-            <ol aria-label={`Messages avec ${otherName}`} className="flex flex-col gap-6 p-4 lg:p-8">
+        {conversation.messages.length > 0 && <div className="flex flex-col-reverse flex-1 min-h-0 overflow-y-auto scrollbar-thin scrollbar-thumb-kasa-main-red scrollbar-track-transparent bg-kasa-light-orange focus-visible:-outline-offset-2">
+            <ol aria-label={`Messages avec ${otherName}`} className="flex flex-col gap-6 p-2.5 lg:p-10.5">
                 {groupedMessages.map(([day, messages], groupIndex) => (
                     <Fragment key={day}>
                         {groupIndex > 0 && (
@@ -55,7 +55,7 @@ async function Conversation({ params }: { params: Promise<{ id: string }> }) {
                         )}
                         {messages.map((message) => (
                             <li key={message.id} className={`flex gap-2 ${message.is_mine ? "flex-row-reverse" : ""}`}>
-                                <Avatar picture={message.is_mine ? myInfo.picture : conversation.with_user.picture} name={message.is_mine ? `Avatar de ${myInfo.firstname} ${myInfo.lastname}` : `Avatar de ${otherName}`} size={28} />
+                                <Avatar picture={message.is_mine ? myInfo.picture : conversation.with_user.picture} size={28} />
                                 <div className={`flex flex-col gap-2 max-w-[80%] lg:max-w-[60%] ${message.is_mine ? "items-end" : "items-start"}`}>
                                     <p className="text-[11px] text-kasa-gris-dark">
                                         {message.is_mine ? "Vous" : otherName} • <time dateTime={message.created_at}>{formatTime(message.created_at)}</time>
@@ -84,22 +84,20 @@ async function Conversation({ params }: { params: Promise<{ id: string }> }) {
  */
 export default function ConversationPage({ params }: PageProps<"/messages/[id]">) {
     return (
-        <div className="grid grid-cols-1 lg:grid-cols-3 w-full lg:h-dvh pt-2.5 lg:pt-0 pb-12 lg:pb-0 px-4 lg:px-0 lg:bg-white lg:rounded-[10px] lg:shadow-sm">
-            <aside aria-label="Conversations" className="hidden lg:flex flex-col min-h-0 border-r border-kasa-gris-light overflow-y-auto">
-                <div className="flex flex-col gap-4 p-3">
-                    <BackButton label="Retour" to="/" />
-                    <h1 className="text-[24px] lg:text-[32px] font-medium text-kasa-noir px-1">Messages</h1>
-                    <Suspense fallback={<ConversationListSkeleton />}>
-                        <ConversationList params={params} />
-                    </Suspense>
-                </div>
+        <div data-messagerie className="grid lg:grid-cols-[376px_1fr] w-full lg:h-dvh bg-white lg:rounded-[10px] lg:shadow-sm">
+            <aside aria-label="Conversations" className="hidden lg:flex flex-col gap-2 pt-2.75 pl-2">
+                <BackButton label="Retour" to="/messages" className="ml-2 my-4" />
+                <h1 className="text-[32px] text-left font-medium text-kasa-noir px-2.75">Messages</h1>
+                <Suspense fallback={<ConversationListSkeleton />}>
+                    <ConversationList params={params} />
+                </Suspense>
             </aside>
-            <section className="flex flex-col min-h-0 col-span-2">
+            <section className="flex flex-col min-h-0">
                 <div className="flex flex-col flex-1 min-h-0 max-lg:h-[calc(100dvh-9rem)]">
-                    <div className="lg:hidden px-1 pb-4">
+                    <div className="lg:hidden ml-2 my-4">
                         <BackButton label="Retour" to="/messages" />
                     </div>
-                    <Suspense fallback={<div className="flex flex-1 items-center justify-center p-10 text-[14px] text-kasa-gris-dark">Chargement de la conversation...</div>}>
+                    <Suspense fallback={<div className="flex flex-1 items-center justify-center text-[14px] text-kasa-gris-dark">Chargement de la conversation...</div>}>
                         <Conversation params={params} />
                     </Suspense>
                 </div>

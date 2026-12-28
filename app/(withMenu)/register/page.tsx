@@ -54,9 +54,9 @@ async function RegisterContent({ searchParams }: { searchParams: PageProps<"/reg
     const { role } = await searchParams
     const isRole = role === "client" || role === "owner"
     return (
-        <div className={CARD}>
+        <div className="flex flex-col w-auto md:w-185.5 mx-4 md:mx-auto my-10 px-4 py-8 md:py-20 gap-9.5 bg-white border border-kasa-gris-light rounded-lg">
             <div className="flex flex-col gap-2">
-                <h1 className="text-[24px] sm:text-[32px] font-bold text-center text-kasa-main-red">Rejoignez la communauté Kasa</h1>
+                <h1 className="text-[24px] sm:text-[32px] font-bold text-center text-kasa-main-red px-8">Rejoignez la communauté Kasa</h1>
                 <p className="text-sm text-center text-black sm:w-122 m-auto">{INTRO[isRole ? role : "choice"]}</p>
             </div>
             {isRole ? <RegisterForm role={role} /> : <RoleChoice />}

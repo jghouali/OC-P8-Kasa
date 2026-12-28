@@ -9,10 +9,10 @@ import Link from "next/link"
  * @example
  * <BackButton label="Retour aux annonces" to="/" />
  */
-export default function BackButton({ label, to }: { label: string, to: string }) {
+export default function BackButton({ label, to, className = "" }: { label: string, to: string, className?: string }) {
     return (
-        <Link href={to} className="button button--secondary self-start">
+        <Link href={to} className={`button button--secondary self-start ${className}`} >
             <Icon name="back" /> {label}
-        </Link>
+        </Link >
     )
 }

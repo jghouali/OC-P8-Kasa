@@ -48,14 +48,14 @@ export default async function ConversationList({ params }: { params?: Promise<{ 
                         aria-current={isActive ? "page" : undefined}
                         className={`flex gap-3 px-3 py-3 border-b border-kasa-gris-light no-underline text-kasa-noir hover:bg-kasa-light-orange ${isActive ? "bg-kasa-light-orange" : ""}`}
                     >
-                        <Avatar picture={user.picture} name={`Avatar de ${name}`} size={81} />
+                        <Avatar picture={user.picture} name={`Avatar de ${name}`} size={45} />
                         <div className="flex flex-col min-w-0 w-full gap-1">
                             <div className="flex justify-between items-baseline gap-2">
-                                <span className={`text-[14px] truncate ${unread > 0 ? "font-semibold" : "font-medium"}`}>{name}</span>
+                                <span className={`text-[14px] truncate ${unread > 0 ? "font-medium" : "font-normal"}`}>{name}</span>
                                 <span className="text-[11px] text-kasa-gris-dark shrink-0">{formatListDate(lastMessage.created_at)}</span>
                             </div>
                             <div className="flex justify-between items-center gap-2">
-                                <span className="text-[11px] text-kasa-gris-dark truncate">{`${lastMessage.is_mine ? "Vous : " : ""}${lastMessage.content}`}</span>
+                                <span className="text-[11px] text-kasa-gris-dark truncate">{lastMessage.content}</span>
                                 {unread > 0 && (
                                     <>
                                         <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-kasa-main-red" />

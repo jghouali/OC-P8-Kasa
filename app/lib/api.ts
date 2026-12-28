@@ -52,7 +52,7 @@ export type UploadResponse = {
 }
 
 /** Noms des champs du formulaire d'ajout de propriété (attributs `name`). */
-export type PropertyFormField = "title" | "description" | "zipcode" | "price_per_night" | "location" | "cover" | "pictures" | "host-firstname" | "host-lastname" | "host-picture" | "equipments" | "tags" | "custom-tags"
+export type PropertyFormField = "title" | "description" | "zipcode" | "price_per_night" | "location" | "cover" | "pictures" | "host-firstname" | "host-lastname" | "host-picture" | "equipments" | "tags"
 
 /** Erreurs par champ du formulaire de propriété : un message ou une liste de messages. */
 export type PropertyFieldErrors = Partial<Record<PropertyFormField, string | string[]>>

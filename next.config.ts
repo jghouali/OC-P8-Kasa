@@ -18,6 +18,9 @@ const nextConfig: NextConfig = {
 
   // Ne pas annoncer la technologie du site (en-tête X-Powered-By)
   poweredByHeader: false,
+  // Métadonnées toujours dans le <head> (pas de streaming en fin de <body>) :
+  // Lighthouse et tous les robots les trouvent, au prix d'une réponse qui attend generateMetadata
+  htmlLimitedBots: /.*/,
 
   /** En-têtes de sécurité envoyés avec chaque réponse */
   async headers() {
@@ -41,6 +44,7 @@ const nextConfig: NextConfig = {
 
   images: {
     formats: ["image/avif", "image/webp"],
+    qualities: [50, 60, 75],
     // autorise next/image à lire les photos sur l'API locale (127.0.0.1), en dev comme en production
     dangerouslyAllowLocalIP: true,
     remotePatterns: [

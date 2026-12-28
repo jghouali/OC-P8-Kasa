@@ -55,9 +55,9 @@ export default function FavoriteButton({ title, id }: { title: string, id: strin
             onClick={() => startTransition(() => toggleFavorite(id, userId))}
             aria-pressed={favorite}
             aria-label={`${favorite ? "Retirer" : "Ajouter"} ${title} ${favorite ? "des" : "aux"} favoris`}
-            className="group absolute top-3 right-3 z-10 grid place-items-center size-7 rounded-md bg-kasa-gris-light hover:bg-white cursor-pointer"
+            className={`group absolute top-3 right-3 z-10 grid place-items-center size-8 rounded-[5px] hover:bg-white cursor-pointer ${favorite ? "bg-kasa-main-red" : "bg-kasa-gris-light"}`}
         >
-            <Icon name="favoris" className={`size-3.5 ${favorite ? "text-kasa-main-red" : "text-[#868686]"} fill-current group-hover:text-kasa-main-red`} />
+            <Icon name="favoris" className={`size-3.5 ${favorite ? "text-[#E0C1BA] stroke-white" : "text-[#868686]"} fill-current group-hover:text-kasa-main-red`} />
         </button>
     )
 }

@@ -18,7 +18,7 @@ export default function ContactHost({ hostId, hostName }: { hostId: number, host
     const router = useRouter()
 
     if (!isOpen) {
-        return <Button className="w-full" onPress={() => setIsOpen(true)}>Envoyer un message</Button>
+        return <Button className="w-full font-medium" onPress={() => setIsOpen(true)}>Envoyer un message</Button>
     }
 
     return (

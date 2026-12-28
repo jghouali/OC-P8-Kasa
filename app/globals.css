@@ -1,5 +1,37 @@
+/* Ordre des couches, comme dans @heroui/styles */
+@layer theme, base, components, utilities;
+
+/* HeroUI : base, thème, utilitaires et variantes (sans tw-animate-css, inutilisé) */
+@import "@heroui/styles/base/base.css" layer(base);
+@import "@heroui/styles/base/scrollbar.css" layer(base);
+@import "@heroui/styles/themes/default" layer(theme);
+@import "@heroui/styles/utilities";
+@import "@heroui/styles/variants";
+
+/* HeroUI : seulement les composants utilisés, dans l'ordre de @heroui/styles/dist/components/index.css
+   (l'ordre compte : à spécificité égale, le dernier gagne) */
+@import "@heroui/styles/components/close-button.css" layer(components);
+@import "@heroui/styles/components/field-error.css" layer(components);
+@import "@heroui/styles/components/label.css" layer(components);
+@import "@heroui/styles/components/disclosure.css" layer(components);
+@import "@heroui/styles/components/link.css" layer(components);
+@import "@heroui/styles/components/button.css" layer(components);
+@import "@heroui/styles/components/chip.css" layer(components);
+@import "@heroui/styles/components/skeleton.css" layer(components);
+@import "@heroui/styles/components/spinner.css" layer(components);
+@import "@heroui/styles/components/toast.css" layer(components);
+@import "@heroui/styles/components/checkbox-group.css" layer(components);
+@import "@heroui/styles/components/checkbox.css" layer(components);
+@import "@heroui/styles/components/fieldset.css" layer(components);
+@import "@heroui/styles/components/input.css" layer(components);
+@import "@heroui/styles/components/number-field.css" layer(components);
+@import "@heroui/styles/components/textfield.css" layer(components);
+@import "@heroui/styles/components/textarea.css" layer(components);
+@import "@heroui/styles/components/card.css" layer(components);
+@import "@heroui/styles/components/separator.css" layer(components);
+@import "@heroui/styles/components/modal.css" layer(components);
+
 @import "tailwindcss";
-@import "@heroui/styles";
 
 /* --------------------------------------------------------------------------
    1. Thème Kasa — surcharge des variables HeroUI
@@ -217,4 +249,9 @@
 /* pour les * des labels de champs obligatoire */
 [data-required="true"] > .label::after {
     content: "*" / "";
+}
+
+/* Messagerie : pas besoin de réserver la gouttière */
+@media (width >= 64rem) {
+  html:has([data-messagerie]) { scrollbar-gutter: auto; }
 }

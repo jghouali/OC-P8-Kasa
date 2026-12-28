@@ -1,13 +1,13 @@
-import Avatar from "@/app/components/Avatar";
-import BackButton from "@/app/components/BackButton";
-import Carroussel from "@/app/components/Caroussel";
-import ContactHost from "@/app/components/ContactHost";
-import Icon from "@/app/components/Icon";
-import { PropertyDetailSkeleton } from "@/app/components/Skeleton";
-import { cachedGetPropertiesDetail, PropertyDetail as PropertyDetailType } from "@/app/lib/properties";
-import { baseOpenGraph, jsonLd, publicImageUrl, SITE_URL } from "@/app/lib/seo";
+import Avatar from "@components/Avatar";
+import BackButton from "@components/BackButton";
+import Carroussel from "@components/Caroussel";
+import ContactHost from "@components/ContactHost";
+import Icon from "@components/Icon";
+import { PropertyDetailSkeleton } from "@components/Skeleton";
+import { cachedGetPropertiesDetail, PropertyDetail as PropertyDetailType } from "@lib/properties";
+import { baseOpenGraph, jsonLd, publicImageUrl, SITE_URL } from "@lib/seo";
 import type { Metadata } from "next";
-import { getSessionUser } from "@/app/lib/session";
+import { getSessionUser } from "@lib/session";
 import { Chip } from "@heroui/react";
 import { notFound } from "next/navigation";
 import { ReactNode, Suspense, ViewTransition } from "react";
@@ -120,7 +120,7 @@ async function PropertyDetail({ params }: { params: Promise<PropertySlugPagePara
             <Carroussel pictures={propertyDetail.pictures} />
 
             {/* Description */}
-            <div className="flex flex-col gap-10 p-6 bg-white rounded-xl lg:col-span-2 lg:mt-3.5">
+            <div className="flex flex-col gap-10 p-6 bg-white rounded-xl lg:col-span-2 lg:mt-3.5 border border-kasa-gris-light">
                 <div className="flex flex-col gap-8">
                     <div className="flex flex-col gap-4">
                         <h1 className="text-black text-left font-medium text-[24px]">{propertyDetail.title}</h1>
@@ -135,7 +135,7 @@ async function PropertyDetail({ params }: { params: Promise<PropertySlugPagePara
 
                 <div className="flex flex-col gap-4">
                     <h2 className="text-black text-[14px] font-medium">Équipements</h2>
-                    <div aria-hidden className="grid grid-cols-3 gap-2">
+                    <div aria-hidden className="grid grid-cols-3 gap-2 lg:pr-35">
                         {propertyDetail.equipments.map((equipment) => (
                             <Chip key={equipment} variant="secondary" className="justify-center w-full p-2 rounded-md text-[12px] text-kasa-gris-dark">
                                 {equipment}
@@ -147,9 +147,9 @@ async function PropertyDetail({ params }: { params: Promise<PropertySlugPagePara
 
                 <div aria-hidden className="flex flex-col gap-4">
                     <h2 className="text-black text-[14px] font-medium">Catégorie</h2>
-                    <div className="flex flex-wrap gap-2">
+                    <div className="grid grid-cols-3 gap-2 lg:pr-35">
                         {propertyDetail.tags.map((tag) => (
-                            <Chip key={tag} variant="secondary" className="justify-center min-w-30 h-8 rounded-md">
+                            <Chip key={tag} variant="secondary" className="justify-center w-full p-2 rounded-md text-[12px] text-kasa-gris-dark">
                                 <span className="text-[12px] text-kasa-gris-dark">{tag}</span>
                             </Chip>
                         ))}
@@ -160,10 +160,10 @@ async function PropertyDetail({ params }: { params: Promise<PropertySlugPagePara
 
             {/* Votre hôte */}
             <div className="flex flex-col gap-2 p-4 bg-white rounded-md lg:col-start-3 lg:row-start-1">
-                <p className="font-medium">Votre hôte</p>
+                <p className="text-[16px] font-medium">Votre hôte</p>
                 <div className="flex flex-row justify-between items-center py-4">
                     <Avatar picture={propertyDetail.host.picture} name={`Avatar de ${propertyDetail.host.firstname} ${propertyDetail.host.lastname}`} size={81} />
-                    <p aria-hidden className="text-black font-normal">{`${propertyDetail.host.firstname} ${propertyDetail.host.lastname}`}</p>
+                    <p aria-hidden className="text-[16px] text-black font-normal leading-[1.43]">{`${propertyDetail.host.firstname} ${propertyDetail.host.lastname}`}</p>
 
                     <div aria-hidden className="flex flex-row items-center gap-1 p-2 px-3 bg-kasa-gris-light rounded-lg">
                         <Icon name="star" className="text-kasa-main-red" />
@@ -175,7 +175,7 @@ async function PropertyDetail({ params }: { params: Promise<PropertySlugPagePara
                     {user?.id === propertyDetail.host.id
                         ? <p className="text-[12px] text-kasa-gris-dark text-center">C’est votre logement.</p>
                         : <>
-                            <Link href={`/messages/${propertyDetail.host.id}`} className="button button--primary w-full">Contacter l’hôte</Link>
+                            <Link href={`/messages/${propertyDetail.host.id}`} className="button button--primary w-full font-medium">Contacter l’hôte</Link>
                             <ContactHost hostId={propertyDetail.host.id} hostName={hostName} />
                         </>}
                 </div>
@@ -192,7 +192,7 @@ async function PropertyDetail({ params }: { params: Promise<PropertySlugPagePara
 export default function PropertyPage({ params }: PageProps<"/logements/[slug]">) {
     return (
         <ViewTransition enter="page-enter" exit="page-exit" default="none">
-            <div className="flex flex-col max-w-278.75 2xl:max-w-4/5 mx-auto pt-2.5 lg:pt-25 pb-21.5 px-4 lg:px-35 gap-10">
+            <div className="flex flex-col max-w-278.75 2xl:max-w-4/5 mx-auto pt-2.5 lg:pt-25 pb-21.5 px-4 lg:px-18 gap-2.5 lg:gap-10">
                 <BackButton label="Retour aux annonces" to="/" />
                 <Suspense fallback={<PropertyDetailSkeleton />}>
                     <PropertyDetail params={params} />

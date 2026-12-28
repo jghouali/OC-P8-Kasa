@@ -13,11 +13,11 @@ import { useState } from "react";
 export default function Menu({ className = "" }) {
     const [menuExpanded, setMenuExpanded] = useState(false)
     return (
-        <header className={`w-full lg:max-w-195.5 bg-white lg:mx-auto p-4 lg:rounded-normal shadow-[0px_4px_4px_0px_rgba(182,182,182,0.05)] ${className}`}>
-            <Logo variant="picto" className="block lg:hidden relative" />
+        <header className={`w-full lg:max-w-195.5 bg-white lg:mx-auto py-2 lg:rounded-normal shadow-[0px_4px_4px_0px_rgba(182,182,182,0.05)] ${className}`}>
+            <Logo variant="picto" className="block lg:hidden relative ml-4 my-4" />
             <div className="flex flex-row w-full justify-between items-center lg:hidden">
                 <Disclosure isExpanded={menuExpanded} onExpandedChange={setMenuExpanded} className="w-full">
-                    <DisclosureTrigger aria-label={menuExpanded ? "Fermer le menu" : "Ouvrir le menu"} className="absolute right-0 -top-12 z-10">
+                    <DisclosureTrigger aria-label={menuExpanded ? "Fermer le menu" : "Ouvrir le menu"} className="absolute right-2 -top-15 z-10">
                         <Icon name="menu" className={`size-11.25 text-kasa-gris-dark ${menuExpanded ? "hidden" : ""}`} />
                         <Icon name="close" className={`size-11.25 text-kasa-gris-dark ${!menuExpanded ? "hidden" : ""}`} />
                     </DisclosureTrigger>

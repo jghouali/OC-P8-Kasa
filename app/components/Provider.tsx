@@ -16,7 +16,7 @@ export const FavoritesContext = createContext<StoredFavorites | null>(null)
  * L'id vaut undefined tant que la session n'est pas connue, null sans session.
  * Le setter est appelé par FavoritesSyncClient, qui reçoit l'id du serveur.
  */
-export const SessionContext = createContext<[number | null | undefined, (id: number | null) => void]>([undefined, () => { }])
+export const SessionContext = createContext<[number | null | undefined, (id: number | null) => void]>([null, () => { }])
 
 /**
  * Fournisseurs côté client, autour de toute l'application :
@@ -28,7 +28,7 @@ export const SessionContext = createContext<[number | null | undefined, (id: num
  */
 export default function Providers({ children }: { children: React.ReactNode }) {
     const router = useRouter();
-    const [userId, setUserId] = useState<number | null | undefined>(undefined)
+    const [userId, setUserId] = useState<number | null | undefined>(null)
     const favorites = useSyncExternalStore(subscribeFavorites, getFavoritesInLocalStorage, () => null)
 
     return (

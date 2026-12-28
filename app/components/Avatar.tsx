@@ -7,8 +7,8 @@ import Image from "next/image";
  * @param name    texte affiché au survol de la photo
  * @param size    côté en pixels (32 par défaut)
  */
-export default function Avatar({ picture, name, size = 32 }: { picture: string | null, name: string, size?: number }) {
+export default function Avatar({ picture, name, size = 32 }: { picture: string | null, name?: string, size?: number }) {
     return picture
-        ? <Image src={picture} width={size} height={size} className="shrink-0 rounded-md object-cover" style={{ width: size, height: size }} alt={name} />
+        ? <Image src={picture} width={size} height={size} className="shrink-0 rounded-md object-cover" style={{ width: size, height: size }} alt={name ?? ""} />
         : <div aria-hidden className="shrink-0 rounded-md bg-kasa-gris-dark/80" style={{ width: size, height: size }} />
 }

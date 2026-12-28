@@ -23,7 +23,7 @@ async function AddPropertyContent() {
 export default async function AddPropertyPage() {
     return (
         <ViewTransition enter="page-enter" exit="page-exit" default="none">
-            <div className="flex flex-col w-full mx-auto pt-2.5 lg:pt-25 pb-21.5 px-4 lg:px-35 gap-10">
+            <div className="flex flex-col w-full mx-auto pt-2.5 lg:pt-10 pb-21.5 px-4 lg:px-35 gap-10">
                 <BackButton label="Retour" to="/" />
                 <Suspense fallback={<p className="text-kasa-gris-dark">Chargement du formulaire...</p>}>
                     <AddPropertyContent />

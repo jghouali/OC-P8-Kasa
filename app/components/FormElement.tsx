@@ -2,7 +2,7 @@
 
 import { Button, Checkbox, CheckboxGroup, FieldError, Input, Label, NumberFieldGroup, NumberFieldInput, TextArea, TextField, type CheckboxGroupProps, type CheckboxProps, type NumberFieldProps, type TextFieldProps } from "@heroui/react";
 import Link from "next/link";
-import { useContext, useEffect, useId, useRef, useState } from "react";
+import { useContext, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { FormValidationContext, NumberField } from "react-aria-components";
 import Icon from "@components/Icon";
 import { ACCEPTED_TYPES } from "@lib/files";
@@ -111,7 +111,7 @@ export function FileInput({ label, name, multiple = false }: { label: string, na
                     className="flex items-center w-full h-10 px-3 border border-kasa-gris-light rounded-[4px] bg-white text-[12px] text-kasa-gris-dark cursor-pointer truncate peer-focus-visible:outline-2 peer-focus-visible:outline-kasa-main-red">
                     {files.length === 0 ? "Choisissez un fichier" : files.map((f) => f.name).join(", ")}
                 </span>
-                <Button isIconOnly aria-label={`${label} : ajouter une image`} onPress={openPicker}><Icon name="plus" /></Button>
+                <Button className="size-9.25 px-4" isIconOnly aria-label={`${label} : ajouter une image`} onPress={openPicker}><Icon name="plus" /></Button>
             </div>
             {multiple && <Button variant="ghost" onPress={openPicker} className="text-[14px] text-kasa-main-red font-normal hover:bg-transparent">+Ajouter une image</Button>}
 
@@ -205,25 +205,83 @@ export function CheckBoxInput({ label, checkboxValues, ...props }: { label: stri
 }
 
 /**
- * Groupe de tags sélectionnables (des cases à cocher qui ressemblent à des pastilles).
- * Même comportement que CheckBoxInput, seul l'aspect change.
+ * Groupe de tags sélectionnables (cases à cocher affichées en pastilles),
+ * avec un champ pour ajouter des tags personnalisés.
+ *
+ * - Les tags cochés sont envoyés avec le formulaire sous le `name` du groupe (ex. "tags").
+ * - Les tags personnalisés se saisissent séparés par des virgules.
+ * - Chaque tag fait 3 à 15 caractères : lettres (accents compris), chiffres,
+ *   espace, apostrophe ou tiret, et commence par une lettre ou un chiffre.
+ * - Un tag ajouté est coché automatiquement ; un tag déjà présent n'est pas dupliqué.
+ * - Le groupe est contrôlé en interne : `value` et `onChange` passés en props sont ignorés,
+ *   seul `defaultValue` sert à l'état initial.
  *
  * @param label      titre du groupe
- * @param tagsValues tags proposés, qui servent aussi de libellés
- * @param props      autres props de CheckboxGroup (name, defaultValue...)
+ * @param tagsValues tags proposés au départ, qui servent aussi de libellés
+ * @param props      autres props de CheckboxGroup (name, defaultValue, isRequired...)
+ * @example
+ * <TagsInput label="Catégories" name="tags" tagsValues={TAGS} />
  */
 export function TagsInput({ label, tagsValues, ...props }: { label: string, tagsValues: string[] } & CheckboxGroupProps) {
+    const [customTagsString, setCustomTagsString] = useState("")
+    const [tags, setTags] = useState(tagsValues)
+    const [tagError, setTagError] = useState("")
+    const [selectedTags, setSelectedTags] = useState<string[]>(props.defaultValue ?? [])
+
+    /**
+     * Ajoute les tags quand on appuie sur Entrée dans le champ, sans envoyer
+     * le formulaire.
+     */
+    function onKeyEnterDown(e: KeyboardEvent<HTMLInputElement>) {
+        if (e.key !== "Enter") return
+        e.preventDefault()
+        onAddTags()
+    }
+
+    /**
+     * Valide le texte saisi, le découpe sur les virgules, puis ajoute les tags
+     * à la liste et aux tags cochés, sans doublons. Vide le champ si l'ajout
+     * réussit ; sinon, affiche l'erreur sous le champ.
+     */
+    function onAddTags() {
+        if (customTagsString === "") return
+
+        const tagsTmp = (customTagsString).trim()
+        const regex = /^[\p{L}\p{N}][\p{L}\p{N}' -]{2,14}(,\s*[\p{L}\p{N}][\p{L}\p{N}' -]{2,14})*$/u
+        if (!regex.test(tagsTmp)) {
+            setTagError("15 caractères max par tag, séparés par des virgules")
+            return
+        }
+
+        const tagsOk = tagsTmp.split(",").map((t) => t.trim())
+        setTags((cur) => [...new Set([...cur, ...tagsOk])])
+        setSelectedTags((cur) => [...new Set([...cur, ...tagsOk])])
+        setCustomTagsString("")
+    }
+
     return (
-        <CheckboxGroup {...props}>
-            <Label className="col-span-2">{label}</Label>
+        <CheckboxGroup {...props} value={selectedTags} onChange={setSelectedTags} className="flex-row flex-wrap gap-1">
+            <Label className="w-full mb-3">{label}</Label>
             {
-                tagsValues.map((value) =>
-                    <Checkbox key={value} value={value} className="group">
-                        <Checkbox.Content className="bg-kasa-gris-light cursor-pointer justify-center h-8 rounded-[5px] border border-kasa-gris-light px-4 py-2 group-data-[selected=true]:bg-kasa-main-red group-data-[selected=true]:text-white group-data-[selected=true]:border-kasa-main-red group-data-[focus-visible=true]:outline-2 group-data-[focus-visible=true]:outline-kasa-main-red">
-                            <Label className="text-[12px] font-normal text-kasa-gris-dark group-data-[selected=true]:text-white">{value}</Label>
+                tags.map((value) =>
+                    <Checkbox key={value} value={value} className="group mt-0">
+                        <Checkbox.Content className="h-8 px-4 bg-kasa-gris-light cursor-pointer justify-center rounded-[5px] group-data-[selected=true]:bg-kasa-main-red data-focus-visible:outline-solid data-focus-visible:outline-2 data-focus-visible:outline-kasa-main-red data-focus-visible:outline-offset-2">
+                            <Label className="text-[12px] leading-[1.43] font-normal text-kasa-gris-dark group-data-[selected=true]:text-white">{value}</Label>
                         </Checkbox.Content>
                     </Checkbox>)
             }
+
+            <TextField value={customTagsString} onChange={(value) => { setCustomTagsString(value); setTagError("") }} className="flex w-full pt-4" isInvalid={tagError !== ""}>
+                <Label>Ajouter une catégorie personnalisée</Label>
+
+                <div className="flex flex-row w-full gap-2">
+                    <Input placeholder="Séparez par des virgules" className="w-full text-[12px] font-normal text-kasa-gris-dark" onKeyDown={onKeyEnterDown} />
+                    <Button className="size-9.25 px-4" isIconOnly aria-label="Ajouter une catégorie personnalisée" onPress={onAddTags}><Icon name="plus" /></Button>
+                </div>
+                <FieldError>{tagError}</FieldError>
+                <Button variant="ghost" className="text-[14px] text-kasa-main-red font-normal hover:bg-transparent" onPress={onAddTags}>+Ajouter un tag</Button>
+            </TextField>
+
         </CheckboxGroup>
     )
 }

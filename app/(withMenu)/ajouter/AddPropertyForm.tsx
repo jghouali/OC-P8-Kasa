@@ -2,11 +2,11 @@
 
 import { Button, Fieldset, Form, toast } from "@heroui/react";
 import { startTransition, useActionState, useRef } from "react";
-import { CheckBoxInput, FileInput, GenericInput, NumberInput, TagsInput, TextAreaInput } from "../../components/FormElement";
-import { addProperty } from "../../lib/actions/properties";
-import { PropertyFieldErrors, KasaError, KasaOk, UploadPurpose, PropertyFormField } from "../../lib/api";
-import { getFiles } from "../../lib/files";
-import { uploadImage } from "../../lib/actions/uploads";
+import { CheckBoxInput, FileInput, GenericInput, NumberInput, TagsInput, TextAreaInput } from "@components/FormElement";
+import { addProperty } from "@actions/properties";
+import { PropertyFieldErrors, KasaError, KasaOk, UploadPurpose, PropertyFormField } from "@lib/api";
+import { getFiles } from "@lib/files";
+import { uploadImage } from "@lib/actions/uploads";
 
 /** Équipements proposés dans le formulaire. */
 const EQUIPMENTS = [
@@ -62,7 +62,7 @@ async function handleSubmit(formData: FormData): Promise<KasaError | KasaOk> {
     const price_per_night = Number(formData.get("price_per_night"))
     const hostFirstname = text("host-firstname")
     const hostLastname = text("host-lastname")
-    const customTags = text("custom-tags").split(",").map((t) => t.trim()).filter(Boolean)
+    const tags = texts("tags")
 
     // Récupération des fichiers
     const cover = getFiles(formData, "cover")
@@ -110,7 +110,7 @@ async function handleSubmit(formData: FormData): Promise<KasaError | KasaOk> {
             pictures: pictureUrls,
             host: hasHost ? { firstname: hostFirstname, lastname: hostLastname, picture: hostPictureUrl } : undefined,
             equipments: texts("equipments"),
-            tags: [...new Set([...texts("tags"), ...customTags])],
+            tags
         })
         return "error" in added ? added : { ok: true }
     } catch (e) {
@@ -162,7 +162,7 @@ export default function AddPropertyForm({ userFirstname, userLastname }: { userF
                 className="flex flex-col gap-10"
             >
                 <div className="grid grid-cols-1 lg:grid-cols-2 lg:grid-rows-2 gap-4">
-                    <Fieldset className="row-span-2 bg-white border border-kasa-gris-light rounded-[10px] p-20">
+                    <Fieldset className="row-span-2 bg-white border border-kasa-gris-light rounded-[10px] p-4 lg:p-20">
                         <Fieldset.Legend className="sr-only">Informations sur le logement</Fieldset.Legend>
                         <Fieldset.Group className="flex flex-col gap-4">
                             <GenericInput name="title" label="Titre de la propriété" placeholder="Ex : Appartement cosy au coeur de paris" isRequired minLength={3} />
@@ -173,7 +173,7 @@ export default function AddPropertyForm({ userFirstname, userLastname }: { userF
                         </Fieldset.Group>
                     </Fieldset>
 
-                    <Fieldset className="bg-white border border-kasa-gris-light rounded-[10px] px-20 py-12">
+                    <Fieldset className="bg-white border border-kasa-gris-light rounded-[10px] p-4 lg:px-20 lg:py-12">
                         <Fieldset.Legend className="sr-only">Photos du logement</Fieldset.Legend>
                         <Fieldset.Group className="flex flex-col gap-4">
                             <FileInput name="cover" label="Image de couverture" />
@@ -181,7 +181,7 @@ export default function AddPropertyForm({ userFirstname, userLastname }: { userF
                         </Fieldset.Group>
                     </Fieldset>
 
-                    <Fieldset className="bg-white border border-kasa-gris-light rounded-[10px] px-20 py-12">
+                    <Fieldset className="bg-white border border-kasa-gris-light rounded-[10px] p-4 lg:px-20 lg:py-12">
                         <Fieldset.Legend className="sr-only">Hôte du logement</Fieldset.Legend>
                         <Fieldset.Group className="flex flex-col gap-4">
                             <GenericInput name="host-firstname" label="Prénom de l’hôte" placeholder={`Laissez vide pour ${userFirstname}`} minLength={3} />
@@ -193,18 +193,17 @@ export default function AddPropertyForm({ userFirstname, userLastname }: { userF
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                    <Fieldset className="bg-white border border-kasa-gris-light rounded-[10px] gap-4 p-20">
+                    <Fieldset className="bg-white border border-kasa-gris-light rounded-[10px] gap-4 p-4 lg:p-20">
                         <Fieldset.Legend className="sr-only">Équipements</Fieldset.Legend>
                         <Fieldset.Group>
                             <CheckBoxInput label="Équipements" name="equipments" checkboxValues={EQUIPMENTS} className="grid grid-cols-2" />
                         </Fieldset.Group>
                     </Fieldset>
 
-                    <Fieldset className="h-fit bg-white border border-kasa-gris-light rounded-[10px] gap-4 p-20">
+                    <Fieldset className="h-fit bg-white border border-kasa-gris-light rounded-[10px] gap-4 p-4 lg:p-20">
                         <Fieldset.Legend className="sr-only">Catégories</Fieldset.Legend>
                         <Fieldset.Group>
-                            <TagsInput label="Catégories" name="tags" tagsValues={TAGS} className="grid grid-cols-2" />
-                            <GenericInput name="custom-tags" label="Ajouter une catégorie personnalisée" placeholder="Séparez par des virgules" minLength={3} />
+                            <TagsInput label="Catégories" name="tags" tagsValues={TAGS} />
                         </Fieldset.Group>
                     </Fieldset>
                 </div>
