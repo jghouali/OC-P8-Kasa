@@ -4,14 +4,19 @@ import { Button, Form, Link } from "@heroui/react";
 import { GenericInput } from "@components/FormElement";
 import { login } from "@actions/auth";
 import { useActionState } from "react";
+import { useSearchParams } from "next/navigation";
 
 /** Formulaire de connexion */
 export default function LoginForm() {
     const [result, action, pending] = useActionState(login, { error: "" });
 
+    // ?reset=1 : arrivée depuis /recover après le changement de mot de passe
+    const passwordReset = useSearchParams().get("reset") === "1";
+
     return (
         <>
             <div className="flex flex-col gap-5.5 w-full sm:w-90 sm:mx-auto">
+                {passwordReset && <p role="status" className="text-sm text-center text-black">Mot de passe modifié : vous pouvez vous connecter.</p>}
                 <Form id="login-form" aria-label="Formulaire de connexion" action={action} className="flex flex-col gap-5.5">
                     <GenericInput type="email" name="email" autoComplete="username" label="Adresse email" placeholder="john@example.com" isRequired className="gap-1"
                         validate={(value) => {

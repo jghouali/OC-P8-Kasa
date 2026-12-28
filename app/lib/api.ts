@@ -28,7 +28,6 @@ export type AuthResponse = {
 /** Réponse à une demande de réinitialisation du mot de passe. */
 export type PasswordResetRequestResponse = {
     message: string,
-    token: string
 } & KasaOk
 
 /** Corps envoyé pour réinitialiser le mot de passe. */

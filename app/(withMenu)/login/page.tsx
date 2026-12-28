@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import LoginForm from "./LoginForm";
+import { Suspense } from "react";
 
 export const metadata: Metadata = { title: "Connexion", robots: { index: false } }
 
@@ -12,7 +13,10 @@ export default function Login() {
                 <p className="text-sm text-center text-black sm:w-97.5 m-auto">Connectez-vous pour retrouver vos réservations, vos annonces et tout ce qui rend vos séjours uniques.</p>
             </div>
 
-            <LoginForm />
+            {/* Suspense : LoginForm lit ?reset= dans l'URL (useSearchParams) */}
+            <Suspense>
+                <LoginForm />
+            </Suspense>
         </div>
     )
 }
