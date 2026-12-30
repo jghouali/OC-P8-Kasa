@@ -85,7 +85,7 @@ export default function Home() {
             fetchPriority="high"
             sizes="(min-width: 1115px) 1115px, 100vw"
             quality={50}
-            className="w-full aspect-3/4 md:aspect-auto object-cover rounded-xl"
+            className="w-full max-md:aspect-3/4 md:aspect-auto object-cover rounded-xl"
           />
         </section>
 

@@ -114,6 +114,52 @@ npm run build
 npm start
 ```
 
+### Mettre à jour le projet
+
+1. Arrêter le site et l'API (`Ctrl+C` dans chaque terminal).
+
+2. Récupérer la dernière version, avec celle du backend :
+
+   ```bash
+   git pull
+   git submodule update --init
+   ```
+
+3. Mettre à jour les dépendances :
+
+   ```bash
+   npm ci
+   npm ci --prefix backend
+   ```
+
+4. Redémarrer l'API, qui met à jour la base de données si nécessaire :
+
+   ```bash
+   cd backend
+   npm start
+   ```
+
+5. Dans un second terminal, à la racine du projet, relancer le site :
+
+   ```bash
+   npm run build
+   npm start
+   ```
+
+   En développement, `npm run dev` remplace ces deux commandes.
+
+### Documentation du code
+
+La documentation du front est générée avec [TypeDoc](https://typedoc.org), à partir
+des commentaires JSDoc du code :
+
+```bash
+npm run docs
+```
+
+Ouvrir ensuite `docs/index.html` dans un navigateur. Le dossier `docs/` n'est pas
+versionné : relancer la commande après une modification du code ou du README.
+
 ### Tests et qualité du code
 
 ```bash

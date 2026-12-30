@@ -31,7 +31,7 @@ export default function APropos() {
                         alt="Maison en bois avec terrasse, au cœur d'un jardin arboré"
                         loading="eager"
                         sizes="(min-width: 1115px) 1115px, 100vw"
-                        className="w-full aspect-3/4 md:aspect-auto object-cover rounded-xl"
+                        className="w-full max-md:aspect-3/4 md:aspect-auto object-cover rounded-xl"
                     />
                 </section>
 
@@ -49,7 +49,7 @@ export default function APropos() {
                         src={ImageApropos}
                         alt="Chalet en bois à grande façade vitrée, illuminé au crépuscule."
                         sizes="(min-width: 768px) 50vw, 100vw"
-                        className="w-full aspect-4/5 md:aspect-auto object-cover rounded-xl md:col-start-2 md:row-start-1 md:row-span-2"
+                        className="w-full max-md:aspect-4/5 md:aspect-auto object-cover rounded-xl md:col-start-2 md:row-start-1 md:row-span-2"
                     />
 
                     <p className="text-[18px] font-medium text-kasa-main-red md:self-start">
