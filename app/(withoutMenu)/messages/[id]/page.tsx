@@ -86,7 +86,7 @@ export default function ConversationPage({ params }: PageProps<"/messages/[id]">
     return (
         <div data-messagerie className="grid lg:grid-cols-[376px_1fr] w-full lg:h-dvh bg-white lg:rounded-[10px] lg:shadow-sm">
             <aside aria-label="Conversations" className="hidden lg:flex flex-col gap-2 pt-2.75 pl-2">
-                <BackButton label="Retour" to="/messages" className="ml-2 my-4" />
+                <BackButton label="Retour" to="/messages/." className="ml-2 my-4" />
                 <h1 className="text-[32px] text-left font-medium text-kasa-noir px-2.75">Messages</h1>
                 <Suspense fallback={<ConversationListSkeleton />}>
                     <ConversationList params={params} />
