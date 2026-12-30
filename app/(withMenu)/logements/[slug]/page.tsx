@@ -201,7 +201,7 @@ async function PropertyDetail({ params }: { params: Promise<PropertySlugPagePara
 export default function PropertyPage({ params }: PageProps<"/logements/[slug]">) {
     return (
         <ViewTransition enter="page-enter" exit="page-exit" default="none">
-            <div className="flex flex-col max-w-278.75 2xl:max-w-4/5 mx-auto pt-2.5 lg:pt-25 pb-21.5 px-4 lg:px-18 gap-2.5 lg:gap-10">
+            <div className="flex flex-col w-full max-w-278.75 2xl:max-w-4/5 mx-auto pt-2.5 lg:pt-25 pb-21.5 px-4 lg:px-18 gap-2.5 lg:gap-10">
                 <BackButton label="Retour aux annonces" to="/" />
                 <Suspense fallback={<PropertyDetailSkeleton />}>
                     <PropertyDetail params={params} />
