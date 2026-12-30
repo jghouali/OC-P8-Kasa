@@ -1,12 +1,13 @@
 import { cookies } from "next/headers";
-import { NextRequest, NextResponse } from "next/server";
+import { redirect } from "next/navigation";
 
 /**
  * GET /logout : supprime le cookie de session et redirige vers /login.
  *
  * @param request requête entrante (sert à construire l'URL de redirection)
  */
-export async function GET(request: NextRequest) {
+export async function GET(request: Request) {
     (await cookies()).delete("token");
-    return NextResponse.redirect(new URL("/login", request.url));
+    // redirection relative : derrière nginx, request.url contient l'adresse interne (localhost:4000)
+    redirect("/login");
 }
