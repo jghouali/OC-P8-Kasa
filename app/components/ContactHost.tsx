@@ -8,8 +8,9 @@ import { sendMessage } from "@actions/messages";
 /**
  * Premier message à l'hôte, écrit depuis la page du logement, puis redirection vers la conversation.
  *
- * @param hostId   id de l'hôte
- * @param hostName nom de l'hôte, affiché dans le formulaire
+ * @param props          props du composant
+ * @param props.hostId   id de l'hôte
+ * @param props.hostName nom de l'hôte, affiché dans le formulaire
  */
 export default function ContactHost({ hostId, hostName }: { hostId: number, hostName: string }) {
     const [isOpen, setIsOpen] = useState(false)
@@ -18,7 +19,7 @@ export default function ContactHost({ hostId, hostName }: { hostId: number, host
     const router = useRouter()
 
     if (!isOpen) {
-        return <Button className="w-full font-medium" onPress={() => setIsOpen(true)}>Envoyer un message</Button>
+        return <Button className="w-full font-medium" onPress={() => setIsOpen(true)}>Contacter l’hôte</Button>
     }
 
     return (

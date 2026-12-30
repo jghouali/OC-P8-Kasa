@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest"
+    "test": "vitest",
+    "docs": "typedoc"
   },
   "dependencies": {
     "@heroui/react": "^3.2.7",
@@ -32,6 +33,7 @@
     "eslint-config-next": "16.4.6",
     "jsdom": "^31.0.1",
     "tailwindcss": "4.3.3",
+    "typedoc": "^0.28.20",
     "typescript": "^5",
     "vitest": "^5.1.1"
   }

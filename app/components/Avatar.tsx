@@ -3,9 +3,10 @@ import Image from "next/image";
 /**
  * Photo de l'interlocuteur, ou carré gris (comme la maquette) s'il n'en a pas.
  *
- * @param picture URL de la photo, ou null
- * @param name    texte affiché au survol de la photo
- * @param size    côté en pixels (32 par défaut)
+ * @param props         props du composant
+ * @param props.picture URL de la photo, ou null
+ * @param props.name    texte affiché au survol de la photo
+ * @param props.size    côté en pixels (32 par défaut)
  */
 export default function Avatar({ picture, name, size = 32 }: { picture: string | null, name?: string, size?: number }) {
     return picture

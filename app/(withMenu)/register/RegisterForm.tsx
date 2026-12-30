@@ -15,7 +15,20 @@ export type Role = "client" | "owner"
  * @param role type de compte créé, envoyé dans un champ caché
  */
 export default function RegisterForm({ role }: { role: Role }) {
-    const [state, action, pending] = useActionState(register, { error: "" })
+    const [state, action, pending] = useActionState(register, null)
+
+    // Compte créé : le message remplace le formulaire, pour éviter un second envoi
+    if (state && "ok" in state) {
+        return (
+            <div className="flex flex-col gap-5.5 items-center">
+                <p role="status" className="text-sm text-center text-black sm:w-97.5">
+                    Votre compte est créé. Pour le valider, ouvrez le lien que nous venons de vous envoyer par e-mail.
+                    Il est valable 1 heure. Pensez à regarder dans vos spams.
+                </p>
+                <Link href="/login" className="text-sm font-normal text-center no-underline text-kasa-main-red">Retour à la connexion</Link>
+            </div>
+        )
+    }
 
     return (
         <>
@@ -38,7 +51,7 @@ export default function RegisterForm({ role }: { role: Role }) {
 
                 <CGUInput name="accept" isRequired className="flex flex-row gap-1" />
 
-                {state.error && <p role="alert" className="text-sm text-center text-kasa-main-red">{state.error}</p>}
+                {state && "error" in state && <p role="alert" className="text-sm text-center text-kasa-main-red">{state.error}</p>}
             </Form>
             <div className="flex flex-col gap-5.5 items-center">
                 <Button form="register-form" type="submit" className="w-full max-w-57.5" isDisabled={pending}>{pending ? "Inscription..." : "S’inscrire"}</Button>

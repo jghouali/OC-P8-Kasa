@@ -1,9 +1,10 @@
 /**
  * Icône SVG du site. Elle prend la couleur du texte (currentColor).
  *
- * @param name      nom de l'icône : messages, favoris, close, back, localisation, delete,
- *                  star, plus, menu, send, separator, search
- * @param className classes à ajouter au SVG
+ * @param props           props du composant
+ * @param props.name      nom de l'icône : messages, favoris, close, back, localisation, delete,
+ *                        star, plus, menu, send, separator, search
+ * @param props.className classes à ajouter au SVG
  * @example
  * <Icon name="star" className="text-kasa-main-red" />
  */

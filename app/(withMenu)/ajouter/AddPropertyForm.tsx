@@ -121,8 +121,9 @@ async function handleSubmit(formData: FormData): Promise<KasaError | KasaOk> {
 /**
  * Formulaire d'ajout d'une propriété (infos, images, hôte, équipements, tags).
  *
- * @param userFirstname prénom de l'utilisateur connecté, proposé par défaut pour l'hôte
- * @param userLastname  nom de l'utilisateur connecté, proposé par défaut pour l'hôte
+ * @param props               props du composant
+ * @param props.userFirstname prénom de l'utilisateur connecté, proposé par défaut pour l'hôte
+ * @param props.userLastname  nom de l'utilisateur connecté, proposé par défaut pour l'hôte
  */
 export default function AddPropertyForm({ userFirstname, userLastname }: { userFirstname: string, userLastname: string }) {
     const formRef = useRef<HTMLFormElement>(null)
@@ -160,36 +161,34 @@ export default function AddPropertyForm({ userFirstname, userLastname }: { userF
                     startTransition(() => action(formData))
                 }}
                 className="flex flex-col gap-10"
+                aria-label="Ajout d'une propriété"
             >
                 <div className="grid grid-cols-1 lg:grid-cols-2 lg:grid-rows-2 gap-4">
-                    <Fieldset className="row-span-2 bg-white border border-kasa-gris-light rounded-[10px] p-4 lg:p-20">
-                        <Fieldset.Legend className="sr-only">Informations sur le logement</Fieldset.Legend>
-                        <Fieldset.Group className="flex flex-col gap-4">
+                    <div className="row-span-2 bg-white border border-kasa-gris-light rounded-[10px] p-4 lg:p-20">
+                        <div className="flex flex-col gap-4">
                             <GenericInput name="title" label="Titre de la propriété" placeholder="Ex : Appartement cosy au coeur de paris" isRequired minLength={3} />
                             <TextAreaInput label="Description" name="description" placeholder="Décrivez votre propriété en détail..." />
                             <GenericInput name="zipcode" label="Code postal" minLength={3} isRequired />
                             <GenericInput name="location" label="Localisation" minLength={3} isRequired />
                             <NumberInput name="price_per_night" label="Prix à la nuit" minValue={1} isRequired />
-                        </Fieldset.Group>
-                    </Fieldset>
+                        </div>
+                    </div>
 
-                    <Fieldset className="bg-white border border-kasa-gris-light rounded-[10px] p-4 lg:px-20 lg:py-12">
-                        <Fieldset.Legend className="sr-only">Photos du logement</Fieldset.Legend>
-                        <Fieldset.Group className="flex flex-col gap-4">
-                            <FileInput name="cover" label="Image de couverture" />
-                            <FileInput name="pictures" label="Image du logement" multiple />
-                        </Fieldset.Group>
-                    </Fieldset>
+                    <div className="bg-white border border-kasa-gris-light rounded-[10px] p-4 lg:px-20 lg:py-12">
+                        <div className="flex flex-col gap-4">
+                            <FileInput name="cover" label="Image de couverture" isRequired />
+                            <FileInput name="pictures" label="Image du logement" multiple isRequired />
+                        </div>
+                    </div>
 
-                    <Fieldset className="bg-white border border-kasa-gris-light rounded-[10px] p-4 lg:px-20 lg:py-12">
-                        <Fieldset.Legend className="sr-only">Hôte du logement</Fieldset.Legend>
-                        <Fieldset.Group className="flex flex-col gap-4">
+                    <div className="bg-white border border-kasa-gris-light rounded-[10px] p-4 lg:px-20 lg:py-12">
+                        <div className="flex flex-col gap-4">
                             <GenericInput name="host-firstname" label="Prénom de l’hôte" placeholder={`Laissez vide pour ${userFirstname}`} minLength={3} />
                             <GenericInput name="host-lastname" label="Nom de l’hôte" placeholder={`Laissez vide pour ${userLastname}`} minLength={3} />
 
                             <FileInput name="host-picture" label="Photo de profil" />
-                        </Fieldset.Group>
-                    </Fieldset>
+                        </div>
+                    </div>
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">

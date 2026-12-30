@@ -37,7 +37,7 @@ export default async function ConversationList({ params }: { params?: Promise<{ 
     </p>
 
     return (
-        <ul className="flex flex-col">
+        <ul aria-label="Liste des conversations" className="flex flex-col">
             {conversations.map(({ with_user: user, last_message: lastMessage, unread_count: unread }) => {
                 const name = fullName(user)
                 const isActive = id === String(user.id)
@@ -48,7 +48,7 @@ export default async function ConversationList({ params }: { params?: Promise<{ 
                         aria-current={isActive ? "page" : undefined}
                         className={`flex gap-3 px-3 py-3 border-b border-kasa-gris-light no-underline text-kasa-noir hover:bg-kasa-light-orange ${isActive ? "bg-kasa-light-orange" : ""}`}
                     >
-                        <Avatar picture={user.picture} name={`Avatar de ${name}`} size={45} />
+                        <Avatar picture={user.picture} size={45} />
                         <div className="flex flex-col min-w-0 w-full gap-1">
                             <div className="flex justify-between items-baseline gap-2">
                                 <span className={`text-[14px] truncate ${unread > 0 ? "font-medium" : "font-normal"}`}>{name}</span>
@@ -58,6 +58,7 @@ export default async function ConversationList({ params }: { params?: Promise<{ 
                                 <span className="text-[11px] text-kasa-gris-dark truncate">{lastMessage.content}</span>
                                 {unread > 0 && (
                                     <>
+                                        {/* pastille non lu */}
                                         <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-kasa-main-red" />
                                         <span className="sr-only">{`${unread} message${plural} non lu${plural}`}</span>
                                     </>

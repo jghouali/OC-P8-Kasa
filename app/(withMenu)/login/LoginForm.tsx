@@ -10,8 +10,11 @@ import { useSearchParams } from "next/navigation";
 export default function LoginForm() {
     const [result, action, pending] = useActionState(login, { error: "" });
 
+    const searchParams = useSearchParams();
     // ?reset=1 : arrivée depuis /recover après le changement de mot de passe
     const passwordReset = useSearchParams().get("reset") === "1";
+    // ?validate= : arrivée depuis /validate quand le lien n'a pas fonctionné
+    const validate = searchParams.get("validate");
 
     return (
         <>
@@ -29,6 +32,8 @@ export default function LoginForm() {
                 </Form>
 
                 {result.error && <p role="alert" className="text-sm text-center text-kasa-main-red">{result.error}</p>}
+                {validate === "expired" && <p role="status" className="text-sm text-center text-black">Ce lien a expiré ou a déjà été utilisé. Connectez-vous : si votre compte n’est pas encore validé, vous recevrez un nouveau lien.</p>}
+                {validate === "error" && <p role="alert" className="text-sm text-center text-kasa-main-red">La validation a échoué. Réessayez dans quelques instants.</p>}
             </div>
 
 

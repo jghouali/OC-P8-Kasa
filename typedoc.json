@@ -1,0 +1,15 @@
+{
+  "name": "Kasa",
+  "entryPoints": [
+    "app",
+    "proxy.ts"
+  ],
+  "entryPointStrategy": "expand",
+  "excludeExternals": true,
+  "lang": "fr",
+  "out": "docs",
+  "intentionallyNotExported": [
+    "__global.LayoutProps",
+    "__global.PageProps"
+  ]
+}

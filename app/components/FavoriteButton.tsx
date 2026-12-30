@@ -39,8 +39,9 @@ export async function toggleFavorite(id: string, userId: number | null | undefin
  * Bouton coeur qui ajoute ou retire un logement des favoris (contexte FavoritesContext).
  * Désactivé pendant l'enregistrement dans le backend.
  *
- * @param title titre du logement, pour le libellé accessible
- * @param id    id du logement
+ * @param props       props du composant
+ * @param props.title titre du logement, pour le libellé accessible
+ * @param props.id    id du logement
  */
 export default function FavoriteButton({ title, id }: { title: string, id: string }) {
     const favorite = use(FavoritesContext)?.ids.includes(id) ?? false

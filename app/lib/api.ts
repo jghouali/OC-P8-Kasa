@@ -4,7 +4,7 @@ import { redirect, unstable_rethrow } from "next/navigation";
 import { getToken } from "./session";
 import { technicalError } from "./log";
 
-type HttpMethod = "GET" | "POST" | "PATCH" | "DELETE"
+export type HttpMethod = "GET" | "POST" | "PATCH" | "DELETE"
 
 /** URL de base de l'API (variable d'environnement API_URL, sinon http://localhost:3001). */
 export const API_URL = process.env.API_URL ?? "http://localhost:3001";
@@ -80,7 +80,7 @@ export type KasaOk = {
 export type ApiResult<T extends object> = T | KasaError
 
 /** Options de apiRequest. */
-type ApiRequestOptions = {
+export type ApiRequestOptions = {
     method?: HttpMethod;
     /** corps de la requête, envoyé en JSON */
     body?: unknown;

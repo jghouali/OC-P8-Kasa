@@ -7,8 +7,9 @@ import type { ListPropertiesElement } from "@lib/properties";
 /**
  * Carte d'un logement dans une liste (accueil, favoris) : photo, titre, ville, prix et bouton favori.
  *
- * @param property logement à afficher
- * @param eager    charge la photo tout de suite (les premières cartes, visibles sans défiler)
+ * @param props          props du composant
+ * @param props.property logement à afficher
+ * @param props.eager    charge la photo tout de suite (les premières cartes, visibles sans défiler)
  */
 export default function PropertyCard({ property, eager = false }: { property: ListPropertiesElement, eager?: boolean }) {
     return (
@@ -29,14 +30,14 @@ export default function PropertyCard({ property, eager = false }: { property: Li
                     <div className="flex flex-col gap-2">
                         <h2 className="text-[18px] font-medium">
                             {/* after:absolute after:inset-0 : le lien couvre toute la carte */}
-                            <Link href={`/logements/${property.slug}`} className="no-underline text-kasa-noir after:absolute after:inset-0">
+                            <Link aria-describedby={`ville-${property.id} prix-${property.id}`} href={`/logements/${property.slug}`} className="no-underline text-kasa-noir after:absolute after:inset-0">
                                 {property.title}
                             </Link>
                         </h2>
-                        <p className="text-kasa-gris-dark">{property.location}</p>
+                        <p id={`ville-${property.id}`} className="text-kasa-gris-dark">{property.location}</p>
                     </div>
                     <div className="flex flex-col">
-                        <span className="sr-only">{`${property.price_per_night} euros par nuit`} </span>
+                        <span id={`prix-${property.id}`} className="sr-only">{`${property.price_per_night} euros par nuit`} </span>
                         <p aria-hidden className="text-kasa-gris-dark">
                             <strong className="font-medium text-kasa-noir">{property.price_per_night}€</strong> par nuit
                         </p>

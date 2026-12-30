@@ -255,3 +255,20 @@
 @media (width >= 64rem) {
   html:has([data-messagerie]) { scrollbar-gutter: auto; }
 }
+
+/* Blocs repliables (<details>) */
+.collapse-kasa {
+  interpolate-size: allow-keywords; /* permet d'animer vers height: auto */
+}
+.collapse-kasa::details-content {
+  height: 0;
+  overflow: clip;
+}
+.collapse-kasa[open]::details-content {
+  height: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .collapse-kasa::details-content {
+    transition: height .3s ease, content-visibility 0.3s allow-discrete;
+  }
+}

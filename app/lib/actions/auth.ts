@@ -33,6 +33,7 @@ export async function login(_prevState: KasaError, formData: FormData): Promise<
             const ip = (await headers()).get("x-real-ip") ?? "inconnue"
             kasaLog("warn", "AUTH", `echec connexion ip=${ip}`)
         }
+        if (result.status === 401) return { error: "Adresse email ou mot de passe incorrect" }
         return { error: result.error }
     }
 
@@ -49,18 +50,18 @@ export async function login(_prevState: KasaError, formData: FormData): Promise<
 
 /**
  * Server Action d'inscription (pour useActionState).
- * En cas de succès, pose le cookie de session puis redirige :
- * vers /ajouter pour un propriétaire, vers l'accueil pour un voyageur.
+ * En cas de succès, le compte est créé mais reste à valider par le lien envoyé par e-mail :
+ * aucune session n'est ouverte ici (voir app/validate/route.ts).
  *
  * @param _prevState état précédent du formulaire (non utilisé)
  * @param formData   champs `firstname`, `lastname`, `email`, `password` et `role` (caché)
- * @returns ne revient pas en cas de succès (redirect), sinon une KasaError à afficher
+ * @returns { ok: true } si le compte est créé, sinon une KasaError à afficher
  */
-export async function register(_prevState: KasaError, formData: FormData): Promise<never | KasaError> {
+export async function register(_prevState: KasaOk | KasaError | null, formData: FormData): Promise<KasaOk | KasaError> {
     // le champ caché peut être modifié dans le navigateur
     const role = formData.get("role") === "owner" ? "owner" : "client"
 
-    const result = await apiRequest<AuthResponse>("/auth/register", {
+    const result = await apiRequest<KasaOk>("/auth/register", {
         method: "POST",
         body: {
             firstname: formData.get("firstname")?.toString().trim() ?? "",
@@ -72,16 +73,11 @@ export async function register(_prevState: KasaError, formData: FormData): Promi
         redirectOnUnauthorized: false,
     })
 
-    if ("error" in result) return { error: result.error }
-
-    if ("user" in result && "token" in result) {
-        if (await setSessionCookie(result.token) === false) {
-            return { error: "Compte créé, mais connexion impossible. Connectez-vous." }
-        }
-        // le propriétaire arrive directement sur l'ajout de logement
-        redirect(role === "owner" ? "/ajouter" : "/")
+    if ("error" in result) {
+        if (result.status === 409) return { error: "Un compte existe déjà avec cette adresse email" }
+        return { error: result.error }
     }
-    return { error: "Réponse invalide de l'API" }
+    return { ok: true }
 }
 
 /**

@@ -2,7 +2,7 @@ import "server-only"
 import type { KasaError } from "./api"
 
 /** Niveau de log, qui correspond à la méthode de console utilisée. */
-type Level = "info" | "warn" | "error"
+export type Level = "info" | "warn" | "error"
 
 /** Message montré à l'utilisateur quand le détail de l'erreur doit rester côté serveur. */
 export const GENERIC_ERROR = "Une erreur est survenue. Réessayez dans quelques instants."

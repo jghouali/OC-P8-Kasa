@@ -124,46 +124,55 @@ async function PropertyDetail({ params }: { params: Promise<PropertySlugPagePara
                 <div className="flex flex-col gap-8">
                     <div className="flex flex-col gap-4">
                         <h1 className="text-black text-left font-medium text-[24px]">{propertyDetail.title}</h1>
-                        <div aria-hidden className="flex flex-row gap-2 items-center">
-                            <Icon name="localisation" className="text-kasa-gris-dark" />
-                            <p className="text-kasa-gris-dark text-[14px]">{propertyDetail.location}</p>
+                        <div className="flex flex-row justify-between">
+                            <div aria-hidden className="flex flex-row gap-2 items-center">
+                                <Icon name="localisation" className="text-kasa-gris-dark" />
+                                <p className="text-kasa-gris-dark text-[14px]">{propertyDetail.location}</p>
+                            </div>
+                            <span className="font-semibold">{`${propertyDetail.price_per_night}€ la nuit`}</span>
                         </div>
                         <span className="sr-only">{`situé à ${propertyDetail.location}`}</span>
                     </div>
                     <p>{propertyDetail.description}</p>
                 </div>
 
-                <div className="flex flex-col gap-4">
-                    <h2 className="text-black text-[14px] font-medium">Équipements</h2>
-                    <div aria-hidden className="grid grid-cols-3 gap-2 lg:pr-35">
+                <details open className="collapse-kasa">
+                    <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer text-black text-[14px] font-medium focus-visible:outline-2 focus-visible:outline-kasa-main-red">
+                        <h2 className="text-black text-[14px] font-medium">Équipements</h2>
+                    </summary>
+                    <ul className="grid grid-cols-3 gap-2 lg:pr-35 pt-4">
                         {propertyDetail.equipments.map((equipment) => (
-                            <Chip key={equipment} variant="secondary" className="justify-center w-full p-2 rounded-md text-[12px] text-kasa-gris-dark">
-                                {equipment}
-                            </Chip>
+                            <li key={equipment}>
+                                <Chip variant="secondary" className="justify-center w-full p-2 rounded-md text-[12px] text-kasa-gris-dark">
+                                    {equipment}
+                                </Chip>
+                            </li>
                         ))}
-                    </div>
-                    <span className="sr-only">{`Equipé de ${propertyDetail.equipments.join(", ")}`}</span>
-                </div>
+                    </ul>
+                </details>
 
-                <div aria-hidden className="flex flex-col gap-4">
-                    <h2 className="text-black text-[14px] font-medium">Catégorie</h2>
-                    <div className="grid grid-cols-3 gap-2 lg:pr-35">
+                <details open className="collapse-kasa" >
+                    <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer text-black text-[14px] font-medium focus-visible:outline-2 focus-visible:outline-kasa-main-red">
+                        <h2 className="text-black text-[14px] font-medium">Catégorie</h2>
+                    </summary>
+                    <ul className="grid grid-cols-3 gap-2 lg:pr-35 pt-4">
                         {propertyDetail.tags.map((tag) => (
-                            <Chip key={tag} variant="secondary" className="justify-center w-full p-2 rounded-md text-[12px] text-kasa-gris-dark">
-                                <span className="text-[12px] text-kasa-gris-dark">{tag}</span>
-                            </Chip>
+                            <li key={tag}>
+                                <Chip variant="secondary" className="justify-center w-full p-2 rounded-md text-[12px] text-kasa-gris-dark">
+                                    {tag}
+                                </Chip>
+                            </li>
                         ))}
-                    </div>
-                </div>
-                <span className="sr-only">{`Catégories :  ${propertyDetail.tags.join(", ")}`}</span>
+                    </ul>
+                </details>
             </div>
 
             {/* Votre hôte */}
             <div className="flex flex-col gap-2 p-4 bg-white rounded-md lg:col-start-3 lg:row-start-1">
-                <p className="text-[16px] font-medium">Votre hôte</p>
+                <h2 className="text-[16px] font-medium">Votre hôte</h2>
                 <div className="flex flex-row justify-between items-center py-4">
-                    <Avatar picture={propertyDetail.host.picture} name={`Avatar de ${propertyDetail.host.firstname} ${propertyDetail.host.lastname}`} size={81} />
-                    <p aria-hidden className="text-[16px] text-black font-normal leading-[1.43]">{`${propertyDetail.host.firstname} ${propertyDetail.host.lastname}`}</p>
+                    <Avatar picture={propertyDetail.host.picture} size={81} />
+                    <p className="text-[16px] text-black font-normal leading-[1.43]">{`${propertyDetail.host.firstname} ${propertyDetail.host.lastname}`}</p>
 
                     <div aria-hidden className="flex flex-row items-center gap-1 p-2 px-3 bg-kasa-gris-light rounded-lg">
                         <Icon name="star" className="text-kasa-main-red" />
@@ -175,8 +184,8 @@ async function PropertyDetail({ params }: { params: Promise<PropertySlugPagePara
                     {user?.id === propertyDetail.host.id
                         ? <p className="text-[12px] text-kasa-gris-dark text-center">C’est votre logement.</p>
                         : <>
-                            <Link href={`/messages/${propertyDetail.host.id}`} className="button button--primary w-full font-medium">Contacter l’hôte</Link>
                             <ContactHost hostId={propertyDetail.host.id} hostName={hostName} />
+                            <Link href={`/messages/${propertyDetail.host.id}`} className="button button--primary w-full font-medium">Envoyer un message</Link>
                         </>}
                 </div>
             </div>

@@ -1,6 +1,6 @@
 "use client"
 
-import { Button, Checkbox, CheckboxGroup, FieldError, Input, Label, NumberFieldGroup, NumberFieldInput, TextArea, TextField, type CheckboxGroupProps, type CheckboxProps, type NumberFieldProps, type TextFieldProps } from "@heroui/react";
+import { Button, Checkbox, CheckboxGroup, FieldError, Input, Label, NumberFieldInput, TextArea, TextField, type CheckboxGroupProps, type CheckboxProps, type NumberFieldProps, type TextFieldProps } from "@heroui/react";
 import Link from "next/link";
 import { useContext, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { FormValidationContext, NumberField } from "react-aria-components";
@@ -10,9 +10,9 @@ import { ACCEPTED_TYPES } from "@lib/files";
 /**
  * Champ texte générique (TextField HeroUI) avec label et message d'erreur.
  *
- * @param label       texte du label affiché au-dessus du champ
- * @param placeholder texte indicatif affiché quand le champ est vide
- * @param props       autres props de TextField (type, name, isRequired, minLength, validate...) ; type vaut "text" par défaut
+ * @param props             autres props de TextField (type, name, isRequired, minLength, validate...) ; type vaut "text" par défaut
+ * @param props.label       texte du label affiché au-dessus du champ
+ * @param props.placeholder texte indicatif affiché quand le champ est vide
  * @example
  * <GenericInput name="title" label="Titre" isRequired minLength={3} />
  */
@@ -31,8 +31,8 @@ export function GenericInput({ label, placeholder, ...props }: { label: string, 
  * La valeur affichée est formatée ("120 €"), mais le formulaire envoie
  * la valeur brute ("120") via un input caché qui porte le `name`.
  *
- * @param label texte du label affiché au-dessus du champ
- * @param props autres props de NumberField (name, minValue, maxValue, isRequired...)
+ * @param props       autres props de NumberField (name, minValue, maxValue, isRequired...)
+ * @param props.label texte du label affiché au-dessus du champ
  * @example
  * <NumberInput name="price_per_night" label="Prix à la nuit" minValue={1} isRequired />
  */
@@ -40,9 +40,7 @@ export function NumberInput({ label, ...props }: { label: string } & NumberField
     return (
         <NumberField formatOptions={{ style: "currency", currency: "EUR", maximumFractionDigits: 0 }} {...props} >
             <Label>{label}</Label>
-            <NumberFieldGroup>
-                <NumberFieldInput className="h-10 w-full bg-white border border-kasa-gris-light rounded-[4px] text-[12px] font-normal text-kasa-gris-dark" />
-            </NumberFieldGroup>
+            <NumberFieldInput className="h-10 w-full bg-white border border-kasa-gris-light rounded-[4px] text-[12px] font-normal text-kasa-gris-dark" />
             <FieldError />
         </NumberField>
     )
@@ -54,13 +52,15 @@ export function NumberInput({ label, ...props }: { label: string } & NumberField
  * - vide la liste quand le formulaire parent est réinitialisé
  * - affiche les erreurs serveur lues dans FormValidationContext[name]
  *
- * @param label    texte du label
- * @param name     nom du champ dans le FormData, sert aussi de clé pour les erreurs serveur
- * @param multiple autorise plusieurs fichiers (ajoutés à la liste au lieu de la remplacer)
+ * @param props            props du composant
+ * @param props.label      texte du label
+ * @param props.name       nom du champ dans le FormData, sert aussi de clé pour les erreurs serveur
+ * @param props.multiple   autorise plusieurs fichiers (ajoutés à la liste au lieu de la remplacer)
+ * @param props.isRequired affiche le champ comme obligatoire (la vérification se fait à l'envoi)
  * @example
  * <FileInput name="pictures" label="Photos" multiple />
  */
-export function FileInput({ label, name, multiple = false }: { label: string, name: string, multiple?: boolean }) {
+export function FileInput({ label, name, multiple = false, isRequired = false }: { label: string, name: string, multiple?: boolean, isRequired?: boolean }) {
     const inputRef = useRef<HTMLInputElement>(null)
     const [files, setFiles] = useState<File[]>([])
     const inputId = useId()
@@ -96,7 +96,7 @@ export function FileInput({ label, name, multiple = false }: { label: string, na
 
     return (
         <div className="flex flex-col gap-2">
-            <Label htmlFor={inputId}>{label}</Label>
+            <Label htmlFor={inputId} isRequired={isRequired}>{label}</Label>
             <div className="flex flex-row w-full gap-2">
                 <Input ref={inputRef} id={inputId} type="file" name={name}
                     accept={ACCEPTED_TYPES.join(",")}
@@ -107,11 +107,11 @@ export function FileInput({ label, name, multiple = false }: { label: string, na
                     className="peer sr-only"
                 />
                 {/* Faux champ affiché à la place : le texte natif du navigateur ne se personnalise pas */}
-                <span aria-hidden="true" onClick={openPicker}
+                <span aria-hidden onClick={openPicker}
                     className="flex items-center w-full h-10 px-3 border border-kasa-gris-light rounded-[4px] bg-white text-[12px] text-kasa-gris-dark cursor-pointer truncate peer-focus-visible:outline-2 peer-focus-visible:outline-kasa-main-red">
                     {files.length === 0 ? "Choisissez un fichier" : files.map((f) => f.name).join(", ")}
                 </span>
-                <Button className="size-9.25 px-4" isIconOnly aria-label={`${label} : ajouter une image`} onPress={openPicker}><Icon name="plus" /></Button>
+                <Button className="size-9.25 px-4" isIconOnly excludeFromTabOrder aria-label={`${label} : ajouter une image`} onPress={openPicker}><Icon name="plus" /></Button>
             </div>
             {multiple && <Button variant="ghost" onPress={openPicker} className="text-[14px] text-kasa-main-red font-normal hover:bg-transparent">+Ajouter une image</Button>}
 
@@ -159,9 +159,9 @@ export function CGUInput(props: CheckboxProps) {
 /**
  * Zone de texte sur plusieurs lignes (5 lignes) avec label et message d'erreur.
  *
- * @param label       texte du label
- * @param placeholder texte indicatif
- * @param props       autres props de TextField (name, isRequired, maxLength...)
+ * @param props             autres props de TextField (name, isRequired, maxLength...)
+ * @param props.label       texte du label
+ * @param props.placeholder texte indicatif
  */
 export function TextAreaInput({ label, placeholder, ...props }: { label: string, placeholder?: string } & TextFieldProps) {
     return (
@@ -177,9 +177,9 @@ export function TextAreaInput({ label, placeholder, ...props }: { label: string,
  * Groupe de cases à cocher, une par valeur. Chaque case cochée ajoute une entrée
  * `name=valeur` au FormData (à lire avec formData.getAll(name)).
  *
- * @param label          titre du groupe
- * @param checkboxValues valeurs proposées, qui servent aussi de libellés
- * @param props          autres props de CheckboxGroup (name, defaultValue...)
+ * @param props                autres props de CheckboxGroup (name, defaultValue...)
+ * @param props.label          titre du groupe
+ * @param props.checkboxValues valeurs proposées, qui servent aussi de libellés
  * @example
  * <CheckBoxInput name="equipments" label="Équipements" checkboxValues={EQUIPMENTS} />
  */
@@ -216,9 +216,9 @@ export function CheckBoxInput({ label, checkboxValues, ...props }: { label: stri
  * - Le groupe est contrôlé en interne : `value` et `onChange` passés en props sont ignorés,
  *   seul `defaultValue` sert à l'état initial.
  *
- * @param label      titre du groupe
- * @param tagsValues tags proposés au départ, qui servent aussi de libellés
- * @param props      autres props de CheckboxGroup (name, defaultValue, isRequired...)
+ * @param props            autres props de CheckboxGroup (name, defaultValue, isRequired...)
+ * @param props.label      titre du groupe
+ * @param props.tagsValues tags proposés au départ, qui servent aussi de libellés
  * @example
  * <TagsInput label="Catégories" name="tags" tagsValues={TAGS} />
  */

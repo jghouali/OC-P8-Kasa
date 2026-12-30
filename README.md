@@ -1,36 +1,122 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Kasa
 
-## Getting Started
+Application web de location de logements entre particuliers, réalisée dans le cadre
+d'un projet de formation OpenClassrooms.
 
-First, run the development server:
+## Description du projet
+
+- Consulter les logements : photos, prix, équipements, catégories, hôte
+- Créer un compte voyageur ou propriétaire, validé par un lien reçu par e-mail
+- Se connecter et réinitialiser son mot de passe
+- Enregistrer des logements en favoris, avec ou sans compte
+- Échanger des messages avec un hôte
+- Ajouter un logement avec ses photos (compte propriétaire)
+
+### Technologies
+
+- **Front** : Next.js 16, React 19, TypeScript, Tailwind CSS 4, HeroUI 3
+- **Backend** : Express 5, SQLite, authentification par JWT
+- **Qualité** : ESLint, Vitest, Testing Library
+
+### Organisation
+
+| Dossier | Contenu |
+| --- | --- |
+| `app/` | Pages, composants et Server Actions |
+| `public/` | Images statiques |
+| `__tests__/` | Tests |
+| `backend/` | API (sous-module git, avec son propre README) |
+
+## Prérequis
+
+- Git
+- Node.js 24 (24.15 ou plus récent) et npm
+- Les ports 3000 et 3001 libres
+
+La base SQLite est créée au premier démarrage : aucun serveur de base de données
+n'est à installer.
+
+## Installation
+
+1. Cloner le projet avec son sous-module :
+
+   ```bash
+   git clone --recurse-submodules https://github.com/jghouali/OC-P8-Kasa.git
+   cd OC-P8-Kasa
+   ```
+
+   Si le dossier `backend/` est vide : `git submodule update --init`
+
+2. Installer les dépendances :
+
+   ```bash
+   npm ci
+   npm ci --prefix backend
+   ```
+
+3. Créer les fichiers de configuration :
+
+   ```bash
+   cp .env.example .env
+   cp backend/.env.example backend/.env
+   ```
+
+4. Générer un secret, puis le copier dans `JWT_SECRET` **des deux fichiers** `.env`
+   (la valeur doit être identique) :
+
+   ```bash
+   openssl rand -hex 32
+   ```
+
+| Fichier | Variable | Rôle |
+| --- | --- | --- |
+| `.env` | `SITE_URL` | Adresse publique du site |
+| `.env` | `API_URL` | Adresse de l'API |
+| les deux | `JWT_SECRET` | Signature des sessions, obligatoire |
+| `backend/.env` | `PORT` | Port de l'API |
+| `backend/.env` | `APP_URL` | Adresse du front, pour les liens des e-mails |
+| `backend/.env` | `SMTP_*`, `MAIL_FROM` | Envoi des e-mails, facultatif en local |
+
+## Lancement du projet
+
+Dans un premier terminal, l'API :
+
+```bash
+cd backend
+npm start
+```
+
+Dans un second terminal, le site :
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- Site : http://localhost:3000
+- Documentation de l'API : http://localhost:3001/docs.html
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Créer un compte de test
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Les logements de démonstration sont chargés automatiquement, mais aucun compte n'est fourni.
 
-## Learn More
+1. Ouvrir http://localhost:3000/register et choisir « Je propose un logement »
+   pour pouvoir ajouter une annonce.
+2. Remplir le formulaire.
+3. Ouvrir le lien de validation, valable 1 heure. Sans SMTP configuré, il s'affiche
+   dans le terminal de l'API, sur la ligne `[register-validate]`.
 
-To learn more about Next.js, take a look at the following resources:
+### Version de production
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+L'API doit être démarrée.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm run build
+npm start
+```
 
-## Deploy on Vercel
+### Tests et qualité du code
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npx vitest run
+npm run lint
+```
